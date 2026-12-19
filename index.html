@@ -101,19 +101,6 @@
     .pop-in {
       animation: popInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    /* Smooth spring-based Scroll-Reveal animations (IntersectionObserver) */
-    .scroll-reveal {
-      opacity: 0;
-      transform: translateY(24px) scale(0.95);
-      transition:
-        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-      will-change: opacity, transform;
-    }
-    .scroll-reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #09090b; }
@@ -1080,78 +1067,23 @@ Ziel Schritte: 10000`;
       }
 
       if (target) {
-        registerScrollReveals(target, true);
+        const cards = target.querySelectorAll('section, section > div.rounded-2xl');
+        cards.forEach((el, idx) => {
+          el.classList.remove('pop-in');
+          void el.offsetWidth;
+          el.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
+          el.classList.add('pop-in');
+        });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- Scroll-Reveal Engine (IntersectionObserver) ---
-    let scrollRevealObserver = null;
-
-    function ensureScrollRevealObserver() {
-      if (scrollRevealObserver) return scrollRevealObserver;
-      if (!('IntersectionObserver' in window)) return null;
-
-      scrollRevealObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          const el = entry.target;
-          if (entry.isIntersecting) {
-            const delay = Number(el.dataset.revealDelay || 0);
-            clearTimeout(el._revealTimer);
-            el._revealTimer = setTimeout(() => {
-              el.classList.add('is-visible');
-            }, delay);
-          } else {
-            // Smoothly hide again when scrolled out of view so it re-animates on return
-            clearTimeout(el._revealTimer);
-            el.classList.remove('is-visible');
-          }
-        });
-      }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -30px 0px'
-      });
-
-      return scrollRevealObserver;
-    }
-
-    function registerScrollReveals(scope = document, reset = false) {
-      if (!scope) return;
-      const selector = [
-        'section',
-        'section > div.rounded-2xl',
-        '.ex-card',
-        '[data-toggle-workout]',
-        '#weightHistoryList > div'
-      ].join(', ');
-
-      const items = scope.querySelectorAll(selector);
-      const observer = ensureScrollRevealObserver();
-      let staggerIdx = 0;
-
-      items.forEach((el) => {
-        if (reset) {
-          el.classList.remove('is-visible');
-        }
-        if (!el.classList.contains('scroll-reveal')) {
-          el.classList.add('scroll-reveal');
-        }
-        const delayMs = Math.min((staggerIdx % 8) * 55, 385);
-        el.dataset.revealDelay = String(delayMs);
-        staggerIdx++;
-
-        if (!observer) {
-          el.classList.add('is-visible');
-          return;
-        }
-
-        // Unobserve before re-observing so tab switches cleanly re-trigger animations
-        observer.unobserve(el);
-        if (!el.classList.contains('is-visible')) {
-          observer.observe(el);
-        }
-      });
-    }
+    document.getElementById('openSidebarBtn').addEventListener('click', openSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
 
     // --- Intelligent Multi-Week Exercise Progression Analyzer ---
     function analyzeExercise(name, entries) {
@@ -1177,7 +1109,6 @@ Ziel Schritte: 10000`;
       const weightDiff = latest.weight - prev.weight;
       const repDiff = latest.reps - prev.reps;
 
-      // 1) Smart Weight Jump Check ("Umstellung / Gewicht erhöht")
       if (weightDiff > 0 && repDiff < 0 && repDiff >= -3 && Math.abs(recentE1rmDeltaPct) <= 4.5) {
         return {
           name,
@@ -1191,7 +1122,6 @@ Ziel Schritte: 10000`;
         };
       }
 
-      // 2) Strong Progress Check
       if ((weightDiff > 0 && repDiff >= 0) || e1rmDeltaPct >= 1.5) {
         return {
           name,
@@ -1205,7 +1135,6 @@ Ziel Schritte: 10000`;
         };
       }
 
-      // 3) Performance Decline Check
       if (e1rmDeltaPct <= -3.5 || (latest.weight <= prev.weight && repDiff <= -2)) {
         return {
           name,
@@ -1219,7 +1148,6 @@ Ziel Schritte: 10000`;
         };
       }
 
-      // 4) Plateau Check
       return {
         name,
         status: 'plateau',
@@ -1237,7 +1165,7 @@ Ziel Schritte: 10000`;
       const cutoffDate = new Date(ANCHOR_DATE);
       cutoffDate.setDate(cutoffDate.getDate() - selectedWeeks * 7);
 
-      const allAnalyses = Object.keys(appHistory.exerciseLogs || {}).map(name => {
+      const allAnalyses = Object.keys(appHistory.exerciseLogs).map(name => {
         const filteredEntries = (appHistory.exerciseLogs[name] || []).filter(e => new Date(e.dateISO) >= cutoffDate);
         return analyzeExercise(name, filteredEntries);
       }).filter(a => a.entries.length > 0);
@@ -1270,7 +1198,7 @@ Ziel Schritte: 10000`;
       if (!visible.length) {
         container.innerHTML = `
           <div class="col-span-full rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/50 p-10 text-center text-sm text-zinc-500">
-            Keine Übungen für diesen Filter gefunden. Lade <strong>Demo-Daten</strong> oder passe Zeitraum/Suche an.
+            Keine Übungen für diesen Filter gefunden. Lade <strong>1 Jahr Demo-Daten</strong> oder passe Zeitraum/Suche an.
           </div>`;
         document.getElementById('selectedExerciseChartCard').classList.add('hidden');
         return;
@@ -1293,10 +1221,10 @@ Ziel Schritte: 10000`;
         const deltaStr = `${a.e1rmDeltaPct >= 0 ? '+' : ''}${fmtDec(a.e1rmDeltaPct, 1)}%`;
         const isExcludedFromProgressSets = /hyper\s*extension|unterarm\s*curl|forearm\s*curl/i.test(a.name);
         return `
-          <button type="button" data-select-ex="${escapeHtml(a.name)}" class="ex-card flex w-full flex-col justify-between rounded-2xl border bg-zinc-900/70 p-4 text-left transition ${st.card} ${isSelected ? 'ring-2 ring-cyan-500/60 bg-zinc-900' : ''}">
+          <button type="button" data-select-ex="${a.name}" class="ex-card flex w-full flex-col justify-between rounded-2xl border bg-zinc-900/70 p-4 text-left transition ${st.card} ${isSelected ? 'ring-2 ring-cyan-500/60 bg-zinc-900' : ''}">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <h4 class="text-sm font-bold text-white">${escapeHtml(a.name)}</h4>
+                <h4 class="text-sm font-bold text-white">${a.name}</h4>
                 <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${st.badge}">${a.badge}</span>
               </div>
               ${isExcludedFromProgressSets ? '<div class="mt-1.5 inline-block rounded-md border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Zählt nicht zu Progress Sets</div>' : ''}
@@ -1318,91 +1246,6 @@ Ziel Schritte: 10000`;
 
       const activeAnalysis = visible.find(v => v.name === selectedExerciseName) || visible[0];
       renderExerciseChart(activeAnalysis);
-      registerScrollReveals(container, false);
-    }
-
-    function renderExerciseChart(analysis) {
-      const card = document.getElementById('selectedExerciseChartCard');
-      if (!analysis || !analysis.entries || analysis.entries.length === 0) {
-        card.classList.add('hidden');
-        return;
-      }
-      card.classList.remove('hidden');
-
-      const statusBadges = {
-        progress: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-        transition: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
-        plateau: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-        decline: 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-      };
-
-      document.getElementById('selExTitle').textContent = analysis.name;
-      const badgeEl = document.getElementById('selExBadge');
-      badgeEl.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusBadges[analysis.status] || 'bg-zinc-800 text-zinc-300'}`;
-      badgeEl.textContent = analysis.badge;
-      document.getElementById('selExDesc').textContent = analysis.explanation;
-
-      const ctx = document.getElementById('exerciseProgressChart').getContext('2d');
-      if (exerciseProgressChartInstance) exerciseProgressChartInstance.destroy();
-
-      const multiYearEx = spansMultipleYears(analysis.entries);
-      const labels = analysis.entries.map(e => {
-        const dt = new Date(e.dateISO + 'T12:00:00');
-        return multiYearEx ? formatDateWithYear(dt, true) : formatShortDate(dt);
-      });
-      const e1rmData = analysis.entries.map(e => e.e1rm);
-      const weightData = analysis.entries.map(e => e.weight);
-
-      exerciseProgressChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'e1RM (kg)',
-              data: e1rmData,
-              borderColor: '#a78bfa',
-              backgroundColor: 'rgba(167, 139, 250, 0.14)',
-              borderWidth: 2.5,
-              pointBackgroundColor: '#a78bfa',
-              pointRadius: 3.5,
-              tension: 0.3,
-              fill: true
-            },
-            {
-              label: 'Top-Set (kg)',
-              data: weightData,
-              borderColor: '#10b981',
-              borderWidth: 2,
-              borderDash: [5, 4],
-              pointBackgroundColor: '#10b981',
-              pointRadius: 3,
-              tension: 0.25,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#18181b',
-              titleColor: '#f4f4f5',
-              bodyColor: '#d4d4d8',
-              borderColor: '#27272a',
-              borderWidth: 1,
-              padding: 10,
-              cornerRadius: 8
-            }
-          },
-          scales: {
-            x: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
-            y: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } }
-          }
-        }
-      });
     }
 
     // --- Gewichtsverlauf Tab Renderer ---
@@ -1568,7 +1411,90 @@ Ziel Schritte: 10000`;
           </div>
         `;
       }).join('');
-      registerScrollReveals(listEl, false);
+    }
+
+    function renderExerciseChart(analysis) {
+      const card = document.getElementById('selectedExerciseChartCard');
+      if (!analysis || !analysis.entries || analysis.entries.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      const statusBadges = {
+        progress: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+        transition: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
+        plateau: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+        decline: 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+      };
+
+      document.getElementById('selExTitle').textContent = analysis.name;
+      const badgeEl = document.getElementById('selExBadge');
+      badgeEl.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusBadges[analysis.status] || 'bg-zinc-800 text-zinc-300'}`;
+      badgeEl.textContent = analysis.badge;
+      document.getElementById('selExDesc').textContent = analysis.explanation;
+
+      const ctx = document.getElementById('exerciseProgressChart').getContext('2d');
+      if (exerciseProgressChartInstance) exerciseProgressChartInstance.destroy();
+
+      const multiYearEx = spansMultipleYears(analysis.entries);
+      const labels = analysis.entries.map(e => {
+        const dt = new Date(e.dateISO + 'T12:00:00');
+        return multiYearEx ? formatDateWithYear(dt, true) : formatShortDate(dt);
+      });
+      const e1rmData = analysis.entries.map(e => e.e1rm);
+      const weightData = analysis.entries.map(e => e.weight);
+
+      exerciseProgressChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'e1RM (kg)',
+              data: e1rmData,
+              borderColor: '#a78bfa',
+              backgroundColor: 'rgba(167, 139, 250, 0.14)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#a78bfa',
+              pointRadius: 3.5,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Top-Set (kg)',
+              data: weightData,
+              borderColor: '#10b981',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointBackgroundColor: '#10b981',
+              pointRadius: 3,
+              tension: 0.25,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#18181b',
+              titleColor: '#f4f4f5',
+              bodyColor: '#d4d4d8',
+              borderColor: '#27272a',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 8
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } }
+          }
+        }
+      });
     }
 
     // --- Parsing Helpers ---
@@ -2320,6 +2246,7 @@ Ziel Schritte: 10000`;
           </div>
         `;
       }).join('');
+
       container.scrollTop = container.scrollHeight;
     }
 
@@ -2365,10 +2292,12 @@ Ziel Schritte: 10000`;
         const result = await res.json();
         const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
         document.getElementById(typingId)?.remove();
-        chatHistory.push({
-          role: 'model',
-          text: reply || 'Ich konnte gerade keine Antwort generieren. Bitte versuche es erneut.'
-        });
+
+        if (reply) {
+          chatHistory.push({ role: 'model', text: reply });
+        } else {
+          chatHistory.push({ role: 'model', text: 'Entschuldigung, ich konnte gerade keine Antwort generieren. Bitte versuche es gleich noch einmal.' });
+        }
       } catch (err) {
         document.getElementById(typingId)?.remove();
         chatHistory.push({ role: 'model', text: 'Verbindungsfehler zur KI-API. Bitte prüfe deine Internetverbindung und versuche es erneut.' });
@@ -2545,16 +2474,6 @@ Ziel Schritte: 10000`;
     }
 
     // --- Event Listeners ---
-    document.getElementById('openSidebarBtn').addEventListener('click', openSidebar);
-    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
-    sidebarBackdrop.addEventListener('click', closeSidebar);
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-    document.querySelectorAll('[data-goto-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
-    });
-
     document.getElementById('modeBulkBtn').addEventListener('click', () => setAppMode('bulk'));
     document.getElementById('modeCutBtn').addEventListener('click', () => setAppMode('cut'));
     ['progressDemoBtn', 'loadSampleBtn', 'setupDemoBtn'].forEach(id => {
