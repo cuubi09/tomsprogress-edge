@@ -1759,6 +1759,10 @@ Ziel Schritte: 10000`;
         saveToStorage();
       }
 
+      const latestMulti = multiWeeks.length
+        ? [...multiWeeks].sort((a, b) => (a.dateISO || '').localeCompare(b.dateISO || '')).at(-1)
+        : null;
+
       if (autoDetectOverrides) {
         const targetMatch = text.match(/Ziel\s*Schritte\s*[:\-]?\s*(\d+(?:[.,]\d+)?)/i);
         if (targetMatch) {
@@ -1767,7 +1771,7 @@ Ziel Schritte: 10000`;
       }
 
       const targetSteps = Number(targetStepsInput.value) || 10000;
-      const progressSets = extractProgressSets(text);
+      const parsedProgressSets = extractProgressSets(text);
 
       const stepsRaw = extractHealthBlock(text, /Schritte\s*:/);
       const stepsIgnoredFirst = ignoreFirstStep.checked && stepsRaw.length > 1;
@@ -1776,7 +1780,7 @@ Ziel Schritte: 10000`;
       const weightRaw = extractHealthBlock(text, /Gewicht\s*:/);
 
       const dailyKcalVal = parseFloat(dailyCaloriesInput.value);
-      const avgCalories = !isNaN(dailyKcalVal) && dailyKcalVal > 0 ? dailyKcalVal : 0;
+      const rawAvgCalories = !isNaN(dailyKcalVal) && dailyKcalVal > 0 ? dailyKcalVal : 0;
 
       const extraSaltVal = parseFloat((extraSaltInput.value || '').replace(',', '.'));
       const extraSaltWeeklyGrams = !isNaN(extraSaltVal) && extraSaltVal >= 0 ? extraSaltVal : 0;
@@ -1789,21 +1793,42 @@ Ziel Schritte: 10000`;
       const workouts = parseStrongWorkouts(text);
       const totalWorkoutSets = workouts.reduce((s, w) => s + w.totalSets, 0);
       const totalVolume = workouts.reduce((s, w) => s + w.totalVolume, 0);
-      const days = workouts.length >= 5 ? 5 : 4;
+
+      // Effective values with fallback to latest imported multi-week entry
+      const effectiveWeight = weightRaw.length
+        ? avg(weightRaw)
+        : (latestMulti?.avgWeight || 0);
+
+      const effectiveSteps = stepsData.length
+        ? avg(stepsData)
+        : (latestMulti?.avgSteps || 0);
+
+      const effectiveCalories = rawAvgCalories > 0
+        ? rawAvgCalories
+        : (latestMulti?.avgCalories || 0);
+
+      const progressSets = /progress\s*sets?/i.test(text)
+        ? parsedProgressSets
+        : (latestMulti?.progressSets ?? parsedProgressSets);
+
+      const days = workouts.length >= 5
+        ? 5
+        : (workouts.length === 4 ? 4 : (latestMulti?.trainingDays || 4));
 
       // Update KPI Cards
-      const avgSteps = avg(stepsData);
-      document.getElementById('kpiSteps').textContent = stepsData.length ? fmtInt(avgSteps) : '–';
-      const stepsDelta = avgSteps - targetSteps;
+      document.getElementById('kpiSteps').textContent = effectiveSteps > 0 ? fmtInt(effectiveSteps) : '–';
+      const stepsDelta = effectiveSteps - targetSteps;
       const deltaEl = document.getElementById('kpiStepsDelta');
-      if (stepsData.length) {
+      if (effectiveSteps > 0) {
         deltaEl.textContent = `${stepsDelta >= 0 ? '+' : ''}${fmtInt(stepsDelta)}`;
         deltaEl.className = `text-xs font-semibold ${stepsDelta >= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
-        const pct = Math.min(100, Math.max(0, (avgSteps / targetSteps) * 100));
+        const pct = Math.min(100, Math.max(0, (effectiveSteps / targetSteps) * 100));
         const bar = document.getElementById('stepsProgressBar');
         bar.style.width = `${pct}%`;
-        bar.className = `h-full rounded-full transition-all duration-500 ${avgSteps >= targetSteps ? 'bg-emerald-500' : 'bg-cyan-500'}`;
-        document.getElementById('kpiStepsMeta').textContent = `Ziel: ${fmtInt(targetSteps)}`;
+        bar.className = `h-full rounded-full transition-all duration-500 ${effectiveSteps >= targetSteps ? 'bg-emerald-500' : 'bg-cyan-500'}`;
+        document.getElementById('kpiStepsMeta').textContent = stepsData.length
+          ? `Ziel: ${fmtInt(targetSteps)}`
+          : `Aus Mehrwochen-Import • Ziel: ${fmtInt(targetSteps)}`;
       } else {
         deltaEl.textContent = '';
         document.getElementById('stepsProgressBar').style.width = '0%';
@@ -1811,13 +1836,12 @@ Ziel Schritte: 10000`;
       }
       document.getElementById('setupStepsLabel').textContent = fmtInt(targetSteps);
 
-      const currentAvgWeight = weightRaw.length ? avg(weightRaw) : 0;
-      document.getElementById('kpiWeight').textContent = weightRaw.length ? fmtDec(currentAvgWeight, 2) : '–';
+      document.getElementById('kpiWeight').textContent = effectiveWeight > 0 ? fmtDec(effectiveWeight, 2) : '–';
       const weightDeltaEl = document.getElementById('kpiWeightDelta');
       const prevWeightCheckins = (appHistory.weeklyCheckins || []).filter(c => c.avgWeight > 0);
-      if (weightRaw.length && prevWeightCheckins.length >= 2) {
+      if (effectiveWeight > 0 && prevWeightCheckins.length >= 2) {
         const prevW = prevWeightCheckins[prevWeightCheckins.length - 2].avgWeight;
-        const wDiff = currentAvgWeight - prevW;
+        const wDiff = effectiveWeight - prevW;
         weightDeltaEl.textContent = `${wDiff >= 0 ? '+' : ''}${fmtDec(wDiff, 2)} kg`;
         weightDeltaEl.className = `text-xs font-semibold ${Math.abs(wDiff) < 0.05 ? 'text-zinc-400' : wDiff > 0 ? 'text-emerald-400' : 'text-amber-400'}`;
       } else {
@@ -1825,36 +1849,12 @@ Ziel Schritte: 10000`;
       }
       document.getElementById('kpiWeightMeta').textContent = weightRaw.length
         ? `${weightRaw.length} ${weightRaw.length === 1 ? 'Messung' : 'Messungen'} • Spanne: ${fmtDec(Math.min(...weightRaw))} – ${fmtDec(Math.max(...weightRaw))} kg`
-        : 'Keine Messungen erkannt';
+        : (latestMulti?.avgWeight > 0 ? `Aus Mehrwochen-Import (${latestMulti.dateISO})` : 'Keine Messungen erkannt');
 
-      document.getElementById('kpiCalories').textContent = avgCalories > 0 ? fmtInt(avgCalories) : '–';
-      document.getElementById('kpiCaloriesMeta').textContent = avgCalories > 0
+      document.getElementById('kpiCalories').textContent = effectiveCalories > 0 ? fmtInt(effectiveCalories) : '–';
+      document.getElementById('kpiCaloriesMeta').textContent = rawAvgCalories > 0
         ? `Fester Tageswert (Parser-Eingabe)`
-        : 'Bitte im Parser-Tab eingeben';
-
-      const avgK = avg(potassiumRaw);
-      const baseNa = avg(sodiumRaw);
-      const avgNa = (sodiumRaw.length || extraSodiumMg > 0) ? baseNa + extraSodiumMg : 0;
-      document.getElementById('kpiPotassium').textContent = potassiumRaw.length ? fmtInt(avgK) : '–';
-      document.getElementById('kpiSodium').textContent = avgNa > 0 ? fmtInt(avgNa) : '–';
-      const kNaEl = document.getElementById('kpiKNaRatio');
-      if (avgK > 0 && avgNa > 0) {
-        const ratio = avgK / avgNa;
-        kNaEl.textContent = `K:Na Verhältnis: ${fmtDec(ratio, 2)} : 1`;
-        kNaEl.className = `mt-3 text-xs font-semibold ${ratio >= 1.2 ? 'text-emerald-400' : 'text-amber-400'}`;
-      } else {
-        kNaEl.textContent = 'K:Na Verhältnis: –';
-        kNaEl.className = 'mt-3 text-xs font-semibold text-zinc-500';
-      }
-
-      document.getElementById('kpiVolume').textContent = totalVolume > 0 ? fmtInt(totalVolume) : '–';
-      document.getElementById('kpiWorkoutMeta').textContent = `${workouts.length} Workout${workouts.length === 1 ? '' : 's'} | ${totalWorkoutSets} Sätze`;
-
-      // Progress-Ampel Evaluation
-      const isCutMode = appMode === 'cut';
-      const greenThreshold = isCutMode ? 0 : (days === 5 ? 15 : 12);
-      const amberThreshold = isCutMode ? -2 : (days === 5 ? 12 : 10);
-      document.getElementById('kpiProgressSets').textContent = progressSets;
+        : (latestMulti?.avgCalories > 0 ? `Aus Mehrwochen-Import (${latestMulti.dateISO})` : 'Bitte im Parser-Tab eingeben');
       document.getElementById('kpiProgressTarget').textContent = isCutMode ? '/ ≥0 Sets' : `/ ${greenThreshold} Sets`;
       document.getElementById('kpiProgressMeta').textContent = isCutMode
         ? `Diät • Basis: ${days} Trainingstage`
