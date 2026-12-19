@@ -320,23 +320,7 @@
 
         <!-- KPI Cards Grid -->
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <!-- KPI 1: Ø Schritte -->
-          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Ø Schritte / Tag</span>
-              <span class="rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-400">vs. Ziel</span>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-              <span id="kpiSteps" class="text-3xl font-extrabold tracking-tight text-white">–</span>
-              <span id="kpiStepsDelta" class="text-xs font-semibold text-zinc-400"></span>
-            </div>
-            <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-              <div id="stepsProgressBar" class="h-full rounded-full bg-cyan-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <p id="kpiStepsMeta" class="mt-2 text-xs text-zinc-500">Ziel: 10.000 Schritte/Tag</p>
-          </div>
-
-          <!-- KPI 2: Ø Gewicht -->
+          <!-- KPI 1: Ø Gewicht -->
           <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Ø Gewicht (kg)</span>
@@ -350,20 +334,7 @@
             <p id="kpiWeightMeta" class="mt-4 text-xs text-zinc-500">Keine Messungen erkannt</p>
           </div>
 
-          <!-- KPI 3: Ø Kalorien -->
-          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Ø Kalorien / Tag</span>
-              <span class="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-400">Dietary Energy</span>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-              <span id="kpiCalories" class="text-3xl font-extrabold tracking-tight text-white">–</span>
-              <span class="text-sm font-medium text-zinc-400">kcal</span>
-            </div>
-            <p id="kpiCaloriesMeta" class="mt-4 text-xs text-zinc-500">Keine Einträge erkannt</p>
-          </div>
-
-          <!-- KPI 4: Progress Sets -->
+          <!-- KPI 2: Progress Sets -->
           <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Progress Sets</span>
@@ -376,20 +347,7 @@
             <p id="kpiProgressMeta" class="mt-4 text-xs text-zinc-500">Basis: 4 Trainingstage</p>
           </div>
 
-          <!-- KPI 5: Trainingsvolumen -->
-          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Trainingsvolumen</span>
-              <span class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">Strong App</span>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-              <span id="kpiVolume" class="text-3xl font-extrabold tracking-tight text-white">–</span>
-              <span class="text-sm font-medium text-zinc-400">kg</span>
-            </div>
-            <p id="kpiWorkoutMeta" class="mt-4 text-xs text-zinc-500">0 Workouts | 0 Sätze</p>
-          </div>
-
-          <!-- KPI 6: Elektrolyte mit K:Na Ratio -->
+          <!-- KPI 3: Elektrolyte mit K:Na Ratio -->
           <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Ø Elektrolyte</span>
@@ -406,6 +364,48 @@
               </div>
             </div>
             <p id="kpiKNaRatio" class="mt-3 text-xs font-semibold text-cyan-400">K:Na Verhältnis: –</p>
+          </div>
+
+          <!-- KPI 4: Trainingsvolumen -->
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Trainingsvolumen</span>
+              <span class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">Strong App</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiVolume" class="text-3xl font-extrabold tracking-tight text-white">–</span>
+              <span class="text-sm font-medium text-zinc-400">kg</span>
+            </div>
+            <p id="kpiWorkoutMeta" class="mt-4 text-xs text-zinc-500">0 Workouts | 0 Sätze</p>
+          </div>
+
+          <!-- KPI 5: Ø Schritte -->
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Ø Schritte / Tag</span>
+              <span class="rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-400">vs. Ziel</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiSteps" class="text-3xl font-extrabold tracking-tight text-white">–</span>
+              <span id="kpiStepsDelta" class="text-xs font-semibold text-zinc-400"></span>
+            </div>
+            <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div id="stepsProgressBar" class="h-full rounded-full bg-cyan-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="kpiStepsMeta" class="mt-2 text-xs text-zinc-500">Ziel: 10.000 Schritte/Tag</p>
+          </div>
+
+          <!-- KPI 6: Ø Kalorien -->
+          <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Ø Kalorien / Tag</span>
+              <span class="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-400">Dietary Energy</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiCalories" class="text-3xl font-extrabold tracking-tight text-white">–</span>
+              <span class="text-sm font-medium text-zinc-400">kcal</span>
+            </div>
+            <p id="kpiCaloriesMeta" class="mt-4 text-xs text-zinc-500">Keine Einträge erkannt</p>
           </div>
         </section>
       </div>
@@ -552,7 +552,10 @@
         </section>
 
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
-          <h3 class="mb-3 text-sm font-bold text-white">Wochen-Chronik im Zeitraum</h3>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">Wochen-Chronik (Alle Werte)</h3>
+            <span id="weightChronicleCount" class="text-[11px] font-medium text-zinc-400">0 Einträge</span>
+          </div>
           <div id="weightHistoryList" class="space-y-2">
             <div class="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 p-6 text-center text-xs text-zinc-500">
               Noch keine Wochen-Daten vorhanden.
@@ -1391,26 +1394,68 @@ Ziel Schritte: 10000`;
         const diff = prev ? c.avgWeight - prev.avgWeight : 0;
         const dateStr = formatShortDate(new Date(c.dateISO + 'T12:00:00')) + c.dateISO.slice(0, 4);
         const tMin = c.cardioTorso?.minutes || 0;
+        const tLvl = c.cardioTorso?.level || 0;
         const lMin = c.cardioLimbs?.minutes || 0;
-        const cardioBadge = (tMin > 0 || lMin > 0)
-          ? `<span>•</span><span class="text-cyan-300">Cardio: T ${tMin}m / L ${lMin}m</span>`
-          : '';
+        const lLvl = c.cardioLimbs?.level || 0;
+        const kNaRatio = (c.potassium > 0 && c.sodium > 0) ? `${fmtDec(c.potassium / c.sodium, 2)} : 1` : '–';
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5 text-xs">
-            <div class="flex items-center gap-3">
-              <span class="font-mono text-zinc-400">${dateStr}</span>
-              <span class="font-bold text-white">${fmtDec(c.avgWeight, 2)} kg</span>
-              ${prev ? `<span class="font-semibold ${diff >= 0 ? 'text-emerald-400' : 'text-amber-400'}">${diff >= 0 ? '+' : ''}${fmtDec(diff, 2)} kg</span>` : ''}
+          <button type="button" data-toggle-week="${idx}" class="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5 text-left text-xs transition hover:border-zinc-700">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-zinc-400">${dateStr}</span>
+                <span class="font-bold text-white">${fmtDec(c.avgWeight, 2)} kg</span>
+                ${prev ? `<span class="font-semibold ${diff >= 0 ? 'text-emerald-400' : 'text-amber-400'}">${diff >= 0 ? '+' : ''}${fmtDec(diff, 2)} kg</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 font-mono text-[11px] text-zinc-400">
+                <span>${c.avgCalories ? fmtInt(c.avgCalories) + ' kcal' : '–'}</span>
+                <span>•</span>
+                <span>${c.avgSteps ? fmtInt(c.avgSteps) + ' Schr.' : '–'}</span>
+                <span id="week-arrow-${idx}" class="ml-1 text-cyan-400">▾</span>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-zinc-400">
-              <span>${c.avgCalories ? fmtInt(c.avgCalories) + ' kcal' : '–'}</span>
-              <span>•</span>
-              <span>${c.avgSteps ? fmtInt(c.avgSteps) + ' Schr.' : '–'}</span>
-              ${cardioBadge}
+            <div id="week-details-${idx}" class="mt-3 hidden grid grid-cols-2 gap-2 border-t border-zinc-800/80 pt-3 text-[11px] sm:grid-cols-3">
+              <div class="rounded-lg bg-zinc-900/80 p-2">
+                <div class="text-zinc-500">Trainingstage</div>
+                <div class="font-semibold text-white">${c.trainingDays || '–'} Tage</div>
+              </div>
+              <div class="rounded-lg bg-zinc-900/80 p-2">
+                <div class="text-zinc-500">Progress Sets</div>
+                <div class="font-semibold text-emerald-400">${c.progressSets ?? '–'} Sätze</div>
+              </div>
+              <div class="rounded-lg bg-zinc-900/80 p-2">
+                <div class="text-zinc-500">Extra Salz / Wo.</div>
+                <div class="font-semibold text-white">${c.extraSaltGrams !== undefined ? fmtDec(c.extraSaltGrams, 1) + ' g' : '–'}</div>
+              </div>
+              <div class="rounded-lg bg-zinc-900/80 p-2">
+                <div class="text-zinc-500">Kalium / Natrium</div>
+                <div class="font-semibold text-white">${c.potassium ? fmtInt(c.potassium) : '–'} / ${c.sodium ? fmtInt(c.sodium) : '–'} mg</div>
+              </div>
+              <div class="rounded-lg bg-zinc-900/80 p-2">
+                <div class="text-zinc-500">K:Na Verhältnis</div>
+                <div class="font-semibold text-cyan-400">${kNaRatio}</div>
+              </div>
+              <div class="rounded-lg bg-zinc-900/80 p-2">
+                <div class="text-zinc-500">Stairmaster Cardio</div>
+                <div class="font-semibold text-violet-300">T: ${tMin}m${tLvl ? ' (St. ' + tLvl + ')' : ''} • L: ${lMin}m${lLvl ? ' (St. ' + lLvl + ')' : ''}</div>
+              </div>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
+
+      document.getElementById('weightChronicleCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'Eintrag' : 'Einträge'}`;
+
+      document.querySelectorAll('[data-toggle-week]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.dataset.toggleWeek;
+          const details = document.getElementById(`week-details-${idx}`);
+          const arrow = document.getElementById(`week-arrow-${idx}`);
+          if (!details || !arrow) return;
+          const isHidden = details.classList.contains('hidden');
+          details.classList.toggle('hidden');
+          arrow.textContent = isHidden ? '▴' : '▾';
+        });
+      });
     }
 
     function renderExerciseChart(analysis) {
@@ -1573,9 +1618,146 @@ Ziel Schritte: 10000`;
       return workouts.filter(w => w.totalSets > 0);
     }
 
+    // --- Multi-Week Check-in Line Parser (DD.MM / Weight / Progress-Days / Kcal / Cheats / Steps) ---
+    function parseStepsToken(token) {
+      if (!token) return 0;
+      const clean = token.toLowerCase().replace(/\s+/g, '').replace(',', '.');
+      const rangeMatch = clean.match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)(k)?$/);
+      if (rangeMatch) {
+        const a = parseFloat(rangeMatch[1]);
+        const b = parseFloat(rangeMatch[2]);
+        const mult = rangeMatch[3] === 'k' ? 1000 : 1;
+        return Math.round(((a + b) / 2) * mult);
+      }
+      const singleMatch = clean.match(/^(\d+(?:\.\d+)?)(k)?$/);
+      if (singleMatch) {
+        const val = parseFloat(singleMatch[1]);
+        return Math.round(val * (singleMatch[2] === 'k' ? 1000 : 1));
+      }
+      return 0;
+    }
+
+    function parseProgressDaysToken(token) {
+      if (!token) return null;
+      const m = token.trim().match(/^(-?\d+)\s*[-–]\s*(\d+)$/);
+      if (!m) return null;
+      const progressSets = parseInt(m[1], 10);
+      const rawDays = parseInt(m[2], 10);
+      const trainingDays = rawDays >= 1 && rawDays <= 7 ? rawDays : (rawDays >= 50 ? 5 : 4);
+      return { progressSets, trainingDays };
+    }
+
+    function inferCheckinYear(day, month) {
+      const anchorYear = ANCHOR_DATE.getFullYear();
+      const candidate = new Date(anchorYear, month - 1, day, 12, 0, 0);
+      // Allow dates slightly after anchor (e.g. 20.12 when anchor is 19.12)
+      const maxAllowed = new Date(ANCHOR_DATE);
+      maxAllowed.setDate(maxAllowed.getDate() + 14);
+      return candidate > maxAllowed ? anchorYear - 1 : anchorYear;
+    }
+
+    function parseMultiWeekCheckins(text) {
+      const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
+      const results = [];
+
+      for (const line of lines) {
+        if (!line.includes('/')) continue;
+        const parts = line.split('/').map(p => p.trim());
+        if (parts.length < 4) continue;
+
+        const dateMatch = parts[0].match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?$/);
+        if (!dateMatch) continue;
+
+        const day = parseInt(dateMatch[1], 10);
+        const month = parseInt(dateMatch[2], 10);
+        if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+
+        let year = dateMatch[3] ? parseInt(dateMatch[3], 10) : inferCheckinYear(day, month);
+        if (year < 100) year += 2000;
+        const dateISO = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        // Extract weight (first number before optional +/- delta)
+        let avgWeight = 0;
+        if (parts[1]) {
+          const wMatch = parts[1].replace(',', '.').match(/^(\d+(?:\.\d+)?)/);
+          if (wMatch) avgWeight = Number(parseFloat(wMatch[1]).toFixed(2));
+        }
+
+        let avgCalories = 0;
+        let progressSets = 0;
+        let trainingDays = 4;
+        let cheatMeals = 0;
+        let avgSteps = 0;
+
+        // Parse remaining parts flexibly
+        const rest = parts.slice(2);
+        rest.forEach((tok, idx) => {
+          if (!tok) return;
+          const clean = tok.replace(/\s+/g, '');
+
+          // Steps token (ends with k or >= 6000)
+          if (/k$/i.test(clean) || (/^\d+[-–]\d+k$/i.test(clean))) {
+            avgSteps = parseStepsToken(clean);
+            return;
+          }
+
+          // Progress-Days token (e.g. 34-5, 25-4, 0-4, 16-63)
+          const pd = parseProgressDaysToken(clean);
+          if (pd) {
+            progressSets = pd.progressSets;
+            trainingDays = pd.trainingDays;
+            return;
+          }
+
+          // Calories (usually 1200–6500)
+          if (/^\d{4}$/.test(clean)) {
+            const num = parseInt(clean, 10);
+            if (num >= 1000 && num <= 7000) {
+              avgCalories = num;
+              return;
+            }
+          }
+
+          // Small integer = Cheat Meals (when not the last steps token)
+          if (/^\d{1,2}$/.test(clean) && idx < rest.length - 1) {
+            cheatMeals = parseInt(clean, 10);
+          }
+        });
+
+        results.push({
+          dateISO,
+          avgWeight,
+          avgSteps,
+          avgCalories,
+          cheatMeals,
+          trainingDays,
+          progressSets,
+          potassium: 0,
+          sodium: 0
+        });
+      }
+
+      // Sort chronologically ascending
+      return results.sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+    }
+
     // --- Main Evaluation ---
     function runEvaluation(autoDetectOverrides = true, appendToHistory = false) {
       const text = rawInput.value || '';
+
+      const multiWeeks = parseMultiWeekCheckins(text);
+      if (multiWeeks.length >= 2 && appendToHistory) {
+        multiWeeks.forEach(entry => {
+          const existingIdx = appHistory.weeklyCheckins.findIndex(c => c.dateISO === entry.dateISO);
+          if (existingIdx >= 0) {
+            appHistory.weeklyCheckins[existingIdx] = { ...appHistory.weeklyCheckins[existingIdx], ...entry };
+          } else {
+            appHistory.weeklyCheckins.push(entry);
+          }
+        });
+        appHistory.weeklyCheckins.sort((a, b) => (a.dateISO || '').localeCompare(b.dateISO || ''));
+        saveToStorage();
+      }
 
       if (autoDetectOverrides) {
         const targetMatch = text.match(/Ziel\s*Schritte\s*[:\-]?\s*(\d+(?:[.,]\d+)?)/i);
@@ -1685,29 +1867,29 @@ Ziel Schritte: 10000`;
         if (progressSets >= 0) {
           state = 'green';
           label = 'GRÜN';
-          msg = `Stark in der Diät! ${progressSets >= 0 ? '+' : ''}${progressSets} Progress Sets (${days} Trainingstage, Soll: ≥0) – Kraft gehalten bzw. gesteigert.`;
+          msg = `${progressSets} Sätze Progress bei ${days} Trainingstagen`;
         } else if (progressSets >= -2) {
           state = 'amber';
           label = 'GELB';
-          msg = `${progressSets} Sets (${days} Trainingstage) – leichter Kraftverlust (−1 bis −2 Sets). Regeneration & Protein prüfen.`;
+          msg = `${progressSets} Sätze Progress bei ${days} Trainingstagen`;
         } else {
           state = 'red';
           label = 'ROT';
-          msg = `${progressSets} Sets (${days} Trainingstage, < −2) – deutlicher Kraftverlust in der Diät. Schlaf, Volumen oder Kalorien prüfen.`;
+          msg = `${progressSets} Sätze Progress bei ${days} Trainingstagen`;
         }
       } else {
         if (progressSets >= greenThreshold) {
           state = 'green';
           label = 'GRÜN';
-          msg = `Stark! ${progressSets} Progress Sets (${days} Trainingstage, Soll: ≥${greenThreshold}) – Progression voll im Soll.`;
+          msg = `${progressSets} Sätze Progress bei ${days} Trainingstagen`;
         } else if (progressSets >= amberThreshold) {
           state = 'amber';
           label = 'GELB';
-          msg = `${progressSets} Progress Sets (${days} Trainingstage) – im Grenzbereich (${amberThreshold}–${greenThreshold - 1}). Schlaf & Regeneration prüfen.`;
+          msg = `${progressSets} Sätze Progress bei ${days} Trainingstagen`;
         } else {
           state = 'red';
           label = 'ROT';
-          msg = `Nur ${progressSets} Progress Sets (${days} Trainingstage, Soll: ≥${greenThreshold}) – unter Ziel. Checke Erholung, Volumen oder Kalorien.`;
+          msg = `${progressSets} Sätze Progress bei ${days} Trainingstagen`;
         }
       }
 
@@ -1890,7 +2072,6 @@ Ziel Schritte: 10000`;
         weeksSpan = 1;
       }
 
-      // 1) Gewichts-Ampel
       const wCard = document.getElementById('weightAmpelCard');
       const wPill = document.getElementById('weightAmpelPill');
       const wMsg = document.getElementById('weightAmpelMessage');
@@ -1917,49 +2098,40 @@ Ziel Schritte: 10000`;
 
         if (isCut) {
           if (roundedG <= -300 && roundedG >= -700) {
-            wStyle = 'green';
-            wLabel = 'OPTIMAL';
+            wStyle = 'green'; wLabel = 'OPTIMAL';
             wText = `Sauberer Fettverlust im Zielkorridor (${weeksSpan}-Wochen-Schnitt: ${roundedG} g/Wo.).`;
           } else if ((roundedG > -300 && roundedG <= -150) || (roundedG < -700 && roundedG >= -900)) {
-            wStyle = 'amber';
-            wLabel = roundedG > -300 ? 'ETWAS LANGSAM' : 'ETWAS SCHNELL';
+            wStyle = 'amber'; wLabel = roundedG > -300 ? 'ETWAS LANGSAM' : 'ETWAS SCHNELL';
             wText = roundedG > -300
               ? `Abnahme etwas langsam (${roundedG} g/Wo. über ${weeksSpan} Wo.). Aktivität/Kcal beobachten.`
               : `Abnahme recht schnell (${roundedG} g/Wo. über ${weeksSpan} Wo.). Muskelschutz & Energie im Blick behalten.`;
           } else if (roundedG > -150) {
-            wStyle = 'red';
-            wLabel = roundedG > 0 ? 'ZUNAHME' : 'STAGNIERT';
+            wStyle = 'red'; wLabel = roundedG > 0 ? 'ZUNAHME' : 'STAGNIERT';
             wText = `Gewicht fällt kaum oder steigt (${roundedG >= 0 ? '+' : ''}${roundedG} g/Wo. über ${weeksSpan} Wo.).`;
           } else {
-            wStyle = 'rose';
-            wLabel = 'ZU SCHNELL';
+            wStyle = 'rose'; wLabel = 'ZU SCHNELL';
             wText = `Sehr steiler Gewichtsverlust (${roundedG} g/Wo. über ${weeksSpan} Wo.) – Risiko für Muskelabbau!`;
           }
         } else {
           if (roundedG >= 100 && roundedG <= 250) {
-            wStyle = 'green';
-            wLabel = 'OPTIMAL';
+            wStyle = 'green'; wLabel = 'OPTIMAL';
             wText = `Sauberer Aufbau im Zielkorridor (${weeksSpan}-Wochen-Schnitt: +${roundedG} g/Wo.).`;
           } else if ((roundedG >= 40 && roundedG < 100) || (roundedG > 250 && roundedG <= 350)) {
-            wStyle = 'amber';
-            wLabel = roundedG < 100 ? 'ETWAS LANGSAM' : 'ETWAS SCHNELL';
+            wStyle = 'amber'; wLabel = roundedG < 100 ? 'ETWAS LANGSAM' : 'ETWAS SCHNELL';
             wText = roundedG < 100
               ? `Nur leichte Zunahme (+${roundedG} g/Wo. über ${weeksSpan} Wo.). Im Auge behalten.`
               : `Zunahme leicht über Ziel (+${roundedG} g/Wo. über ${weeksSpan} Wo.). Aktivität/Kcal beobachten.`;
           } else if (roundedG < 40) {
-            wStyle = 'red';
-            wLabel = roundedG < 0 ? 'ABNAHME' : 'STAGNIERT';
+            wStyle = 'red'; wLabel = roundedG < 0 ? 'ABNAHME' : 'STAGNIERT';
             wText = `Waage bewegt sich kaum oder fällt (${roundedG >= 0 ? '+' : ''}${roundedG} g/Wo. über ${weeksSpan} Wo.).`;
           } else {
-            wStyle = 'rose';
-            wLabel = 'ZU SCHNELL';
+            wStyle = 'rose'; wLabel = 'ZU SCHNELL';
             wText = `Deutlich zu steiler Anstieg (+${roundedG} g/Wo. über ${weeksSpan} Wo.) – Risiko für unnötiges Fett.`;
           }
         }
 
         wLabelFinal = wLabel;
         wMsgFinal = wText;
-
         const wPalette = {
           green: { card: 'border-emerald-500/35 bg-emerald-500/5 glow-green', pill: 'bg-emerald-500/20 text-emerald-300', icon: 'bg-emerald-500/15 text-emerald-400', emoji: '🟢' },
           amber: { card: 'border-amber-500/35 bg-amber-500/5 glow-amber', pill: 'bg-amber-500/20 text-amber-300', icon: 'bg-amber-500/15 text-amber-400', emoji: '🟡' },
@@ -1975,7 +2147,6 @@ Ziel Schritte: 10000`;
         wMsg.textContent = wText;
       }
 
-      // 2) Kalorien-Ampel (immer exakt ±200 kcal)
       const kCard = document.getElementById('kcalAmpelCard');
       const kPill = document.getElementById('kcalAmpelPill');
       const kMsg = document.getElementById('kcalAmpelMessage');
@@ -1983,7 +2154,6 @@ Ziel Schritte: 10000`;
 
       const minCurrent = currentDays >= 5 ? 15 : 12;
       const currentBelowMin = currentProgressSets < minCurrent;
-
       const prevDays = prevCheckin ? (prevCheckin.trainingDays || 4) : currentDays;
       const prevMin = prevDays >= 5 ? 15 : 12;
       const prevBelowMin = prevCheckin ? (prevCheckin.progressSets < prevMin) : false;
@@ -2008,24 +2178,19 @@ Ziel Schritte: 10000`;
         const prevCutTooFast = prevWeeklyGainGrams !== null && prevWeeklyGainGrams < -900;
 
         if (cutTooSlow && prevCutTooSlow) {
-          kStyle = 'red';
-          kLabel = '−200 KCAL';
+          kStyle = 'red'; kLabel = '−200 KCAL';
           kText = `2× hintereinander >−150 g/Wo. (vorher ${Math.round(prevWeeklyGainGrams)} g, jetzt ${Math.round(weeklyGainGrams)} g/Wo.) → −200 kcal!`;
         } else if (cutTooFast && prevCutTooFast) {
-          kStyle = 'red';
-          kLabel = '+200 KCAL';
+          kStyle = 'red'; kLabel = '+200 KCAL';
           kText = `2× hintereinander <−900 g/Wo. (vorher ${Math.round(prevWeeklyGainGrams)} g, jetzt ${Math.round(weeklyGainGrams)} g/Wo.) → +200 kcal für Muskelschutz!`;
         } else if (cutTooSlow) {
-          kStyle = 'amber';
-          kLabel = '1 WO. CHECK';
+          kStyle = 'amber'; kLabel = '1 WO. CHECK';
           kText = `Erstes Mal >−150 g/Wo. (${Math.round(weeklyGainGrams)} g/Wo.) – noch nicht senken, nächste Woche abwarten.`;
         } else if (cutTooFast) {
-          kStyle = 'amber';
-          kLabel = '1 WO. CHECK';
+          kStyle = 'amber'; kLabel = '1 WO. CHECK';
           kText = `Erstes Mal <−900 g/Wo. (${Math.round(weeklyGainGrams)} g/Wo.) – noch nicht erhöhen, nächste Woche abwarten.`;
         } else if (currentBelowMin && prevBelowMin) {
-          kStyle = 'amber';
-          kLabel = 'DELOAD / CHECK';
+          kStyle = 'amber'; kLabel = 'DELOAD / CHECK';
           kText = `2 Wochen unter Mindest-Progress in der Diät. Schlaf, Protein & Erholung prüfen (ggf. Diet Break/Deload).`;
         }
       } else {
@@ -2036,38 +2201,30 @@ Ziel Schritte: 10000`;
         const prevWeightTooFast = prevWeeklyGainGrams !== null && prevWeeklyGainGrams > 350;
 
         if (weightTooFast && prevWeightTooFast) {
-          kStyle = 'red';
-          kLabel = '−200 KCAL';
+          kStyle = 'red'; kLabel = '−200 KCAL';
           kText = `2× hintereinander >350 g/Wo. (vorher +${Math.round(prevWeeklyGainGrams)} g, jetzt +${Math.round(weeklyGainGrams)} g/Wo.) → −200 kcal!`;
         } else if (weightTooLow && prevWeightTooLow) {
-          kStyle = 'red';
-          kLabel = '+200 KCAL';
+          kStyle = 'red'; kLabel = '+200 KCAL';
           kText = `2× hintereinander <40 g/Wo. (vorher ${Math.round(prevWeeklyGainGrams)} g, jetzt ${Math.round(weeklyGainGrams)} g/Wo.) → +200 kcal!`;
         } else if (currentBelowMin && prevBelowMin && weightStagnates) {
-          kStyle = 'red';
-          kLabel = '+200 KCAL';
+          kStyle = 'red'; kLabel = '+200 KCAL';
           kText = `2 Wochen unter Mindest-Progress (${prevCheckin.progressSets}/${prevMin} & ${currentProgressSets}/${minCurrent} Sets) und Waage stagniert (+${Math.round(weeklyGainGrams)} g/Wo.) → +200 kcal!`;
         } else if (weightTooFast) {
-          kStyle = 'amber';
-          kLabel = '1 WO. CHECK';
+          kStyle = 'amber'; kLabel = '1 WO. CHECK';
           kText = `Erstes Mal >350 g/Wo. (+${Math.round(weeklyGainGrams)} g/Wo.) – noch nicht senken, nächste Woche abwarten.`;
         } else if (weightTooLow) {
-          kStyle = 'amber';
-          kLabel = '1 WO. CHECK';
+          kStyle = 'amber'; kLabel = '1 WO. CHECK';
           kText = `Erstes Mal <40 g/Wo. (${Math.round(weeklyGainGrams)} g/Wo.) – noch nicht erhöhen, nächste Woche abwarten.`;
         } else if (currentBelowMin && prevBelowMin) {
-          kStyle = 'amber';
-          kLabel = 'DELOAD / CHECK';
+          kStyle = 'amber'; kLabel = 'DELOAD / CHECK';
           kText = `2 Wochen unter Mindest-Progress, aber Gewicht steigt noch (+${Math.round(weeklyGainGrams || 0)} g/Wo.). Erst Schlaf/Regeneration prüfen oder Deload statt mehr kcal.`;
         } else if (currentBelowMin && weightStagnates) {
-          kStyle = 'amber';
-          kLabel = '1 WO. CHECK';
+          kStyle = 'amber'; kLabel = '1 WO. CHECK';
           kText = `1 Woche unter Mindest-Progress (${currentProgressSets}/${minCurrent}) bei flacher Waage (+${Math.round(weeklyGainGrams)} g/Wo.). Nächsten Check-in abwarten.`;
         }
       }
 
       const kMsgFinal = (kStyle !== 'green' && activityNote) ? (kText + activityNote) : kText;
-
       const kPalette = {
         green: { card: 'border-emerald-500/35 bg-emerald-500/5 glow-green', pill: 'bg-emerald-500/20 text-emerald-300', icon: 'bg-emerald-500/15 text-emerald-400', emoji: '🟢' },
         amber: { card: 'border-amber-500/35 bg-amber-500/5 glow-amber', pill: 'bg-amber-500/20 text-amber-300', icon: 'bg-amber-500/15 text-amber-400', emoji: '🟡' },
@@ -2481,6 +2638,15 @@ Ziel Schritte: 10000`;
     });
 
     document.getElementById('parseBtn').addEventListener('click', () => {
+      const multiWeeks = parseMultiWeekCheckins(rawInput.value || '');
+      if (multiWeeks.length >= 2) {
+        runEvaluation(true, true);
+        renderWeightHistoryTab();
+        showToast(`${multiWeeks.length} Wochen erkannt und komplett in die Chronik importiert!`, 'emerald');
+        switchTab('weight');
+        return;
+      }
+
       const kcalRaw = (dailyCaloriesInput.value || '').trim();
       const saltRaw = (extraSaltInput.value || '').trim();
       const kcalNum = parseFloat(kcalRaw);
