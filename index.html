@@ -11,7 +11,6 @@
   <title>TomsProgress Edge</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -34,7 +33,7 @@
     }
     /* Safe-Area Helpers for Dynamic Island & Home Indicator */
     .safe-top {
-      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-top: max(0.65rem, env(safe-area-inset-top));
     }
     .safe-bottom {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -102,6 +101,19 @@
     .pop-in {
       animation: popInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    /* Smooth spring-based Scroll-Reveal animations (IntersectionObserver) */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #09090b; }
@@ -157,12 +169,6 @@
         </svg>
         Gewicht
       </button>
-      <button type="button" data-tab="nutrition" class="nav-btn tap-target flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition">
-        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-        </svg>
-        Kalorien
-      </button>
       <button type="button" data-tab="parser" class="nav-btn tap-target flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition">
         <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -174,6 +180,12 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
         </svg>
         Workouts
+      </button>
+      <button type="button" data-tab="coach" class="nav-btn tap-target flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition">
+        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+        </svg>
+        KI-Coach
       </button>
       <button type="button" data-tab="setup" class="nav-btn tap-target flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition">
         <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -200,22 +212,22 @@
   <!-- Main Content Shell -->
   <div class="app-shell flex min-h-screen flex-col lg:pl-64">
 
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
-      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-3">
-          <button id="openSidebarBtn" type="button" class="tap-target flex items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white lg:hidden" aria-label="Menü öffnen">
+    <!-- Top Header (with iOS Safe-Area fix for Dynamic Island / Status Bar) -->
+    <header class="safe-top sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
+      <div class="mx-auto flex min-h-[3.5rem] max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="openSidebarBtn" type="button" class="tap-target flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white lg:hidden" aria-label="Menü öffnen">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
           </button>
-          <div>
-            <h1 id="pageTitle" class="text-base font-bold tracking-tight text-white sm:text-lg">Übersicht</h1>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="truncate text-base font-bold tracking-tight text-white sm:text-lg">Übersicht</h1>
             <p class="hidden text-[11px] text-zinc-400 sm:block">Weekly Check-in &amp; Hypertrophy OS • <span class="text-cyan-400 font-medium">Wochenstart: Sonntag</span></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-2">
           <!-- Aufbau / Diät Mode Switch -->
           <div class="flex items-center rounded-full border border-zinc-800 bg-zinc-900 p-0.5 text-xs font-semibold">
             <button id="modeBulkBtn" type="button" class="tap-target rounded-full px-3 py-1 transition bg-emerald-500/20 text-emerald-300">Aufbau</button>
@@ -229,10 +241,10 @@
     </header>
 
     <!-- Toast Notification Banner (Non-blocking alternative to alert) -->
-    <div id="toastBanner" class="fixed right-4 top-20 z-50 hidden max-w-sm rounded-xl border border-emerald-500/40 bg-zinc-900/95 px-4 py-3 text-xs font-medium text-emerald-200 shadow-2xl backdrop-blur-md"></div>
+    <div id="toastBanner" class="fixed right-4 top-24 z-50 hidden max-w-sm rounded-xl border border-emerald-500/40 bg-zinc-900/95 px-4 py-3 text-xs font-medium text-emerald-200 shadow-2xl backdrop-blur-md"></div>
 
     <!-- Main Views Container -->
-    <main class="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:pb-10">
+    <main class="safe-main-bottom mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:pb-10">
 
       <!-- ================= TAB 1: ÜBERSICHT ================= -->
       <div id="tab-overview" class="tab-view space-y-6">
@@ -413,7 +425,6 @@
 
       <!-- ================= TAB 2: PROGRESS ANALYZER ================= -->
       <div id="tab-progress" class="tab-view hidden space-y-6">
-        <!-- Header & Timeframe Controls -->
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-4">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -426,7 +437,6 @@
           </div>
 
           <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <!-- Timeframe Filter Chips -->
             <div class="flex flex-wrap gap-2" id="timeframeChips">
               <button type="button" data-weeks="4" class="tf-chip tap-target rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition hover:border-zinc-500">4 Wochen</button>
               <button type="button" data-weeks="12" class="tf-chip tap-target rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition">12 Wochen</button>
@@ -434,7 +444,6 @@
               <button type="button" data-weeks="52" class="tf-chip tap-target rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition hover:border-zinc-500">1 Jahr</button>
             </div>
 
-            <!-- Search Input -->
             <div class="relative w-full md:w-64">
               <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -444,7 +453,6 @@
           </div>
         </section>
 
-        <!-- Progress Summary KPI Cards -->
         <section class="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
           <button type="button" data-status-filter="progress" class="status-filter-card rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-left transition hover:bg-emerald-500/10">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Starker Progress</div>
@@ -471,13 +479,11 @@
           </button>
         </section>
 
-        <!-- Active Filter Indicator -->
         <div id="activeStatusFilterBar" class="hidden items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 px-4 py-2 text-xs text-zinc-300">
           <span>Filter aktiv: <strong id="activeStatusFilterLabel" class="text-white"></strong></span>
           <button id="clearStatusFilterBtn" type="button" class="font-semibold text-cyan-400 hover:underline">Alle zeigen</button>
         </div>
 
-        <!-- Exercise Detail Chart Card -->
         <section id="selectedExerciseChartCard" class="hidden rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 sm:p-5">
           <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -497,7 +503,6 @@
           </div>
         </section>
 
-        <!-- Exercise Cards List -->
         <section id="exerciseListContainer" class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div class="col-span-full rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/50 p-10 text-center text-sm text-zinc-500">
             Noch keine mehrwöchigen Übungsdaten vorhanden. Klicke oben auf <strong>„1 Jahr Demo laden“</strong> oder füge deine Workouts im Tab „Parser“ ein.
@@ -505,7 +510,7 @@
         </section>
       </div>
 
-      <!-- ================= TAB: GEWICHTSVERLAUF ================= -->
+      <!-- ================= TAB 3: GEWICHTSVERLAUF ================= -->
       <div id="tab-weight" class="tab-view hidden space-y-6">
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5 space-y-4">
           <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -517,7 +522,6 @@
           </div>
 
           <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <!-- Zeitraum-Filter Chips -->
             <div class="flex flex-wrap gap-2" id="weightTimeframeChips">
               <button type="button" data-weight-weeks="4" class="w-tf-chip tap-target rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition hover:border-zinc-500">4 Wochen</button>
               <button type="button" data-weight-weeks="12" class="w-tf-chip tap-target rounded-xl border border-violet-500/50 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-300 transition">12 Wochen</button>
@@ -526,7 +530,6 @@
               <button type="button" data-weight-weeks="999" class="w-tf-chip tap-target rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition hover:border-zinc-500">Alle</button>
             </div>
 
-            <!-- Overlay Toggles (Default: only Weight active) -->
             <div class="flex flex-wrap items-center gap-2">
               <label class="tap-target flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-semibold text-violet-300 transition hover:border-violet-500/50">
                 <input id="toggleWeightLine" type="checkbox" checked class="h-4 w-4 rounded border-zinc-600 bg-zinc-800 accent-violet-500" />
@@ -544,7 +547,6 @@
           </div>
         </section>
 
-        <!-- Multi-Axis Comparison Chart -->
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -562,7 +564,6 @@
           </div>
         </section>
 
-        <!-- Weekly Chronology List -->
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
           <h3 class="mb-3 text-sm font-bold text-white">Wochen-Chronik im Zeitraum</h3>
           <div id="weightHistoryList" class="space-y-2">
@@ -573,244 +574,7 @@
         </section>
       </div>
 
-      <!-- ================= TAB: KALORIEN & TRACKING (YAZIO-STYLE) ================= -->
-      <div id="tab-nutrition" class="tab-view hidden space-y-5">
-        <!-- Header Bar with Day Switcher & Create Button -->
-        <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/70 px-4 py-3">
-          <div class="flex items-center gap-2">
-            <button id="nutPrevDay" type="button" class="tap-target rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-zinc-300 hover:text-white" aria-label="Vorheriger Tag">
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <div class="text-center px-2">
-              <div id="nutDayTitle" class="text-sm font-bold text-white">Heute</div>
-              <div id="nutDayDate" class="text-[11px] font-mono text-zinc-400">19.12.2026</div>
-            </div>
-            <button id="nutNextDay" type="button" class="tap-target rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-zinc-300 hover:text-white" aria-label="Nächster Tag">
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-            </button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="nutGoalBtn" type="button" class="tap-target rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-semibold text-zinc-300 hover:text-white">
-              Ziel: <span id="nutGoalLabel" class="text-emerald-400">3.400</span> kcal
-            </button>
-            <button id="nutOpenCreateBtn" type="button" class="tap-target rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-3.5 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20">
-              + Erstellen
-            </button>
-          </div>
-        </section>
-
-        <!-- Summary Ring Gauge & Macros -->
-        <section class="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-5">
-          <div class="grid grid-cols-3 items-center gap-2 text-center">
-            <div>
-              <div id="nutEaten" class="text-xl font-extrabold text-white sm:text-2xl">0</div>
-              <div class="text-[11px] text-zinc-400">Gegessen</div>
-            </div>
-            <div class="flex flex-col items-center justify-center">
-              <div class="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-                <svg class="h-full w-full -rotate-90" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="#27272a" stroke-width="10"></circle>
-                  <circle id="nutRingArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" class="transition-all duration-500"></circle>
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <div id="nutRemaining" class="text-xl font-extrabold text-white sm:text-2xl">3.400</div>
-                  <div class="text-[10px] font-medium text-zinc-400">Übrig</div>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div id="nutBurned" class="text-xl font-extrabold text-white sm:text-2xl">0</div>
-              <div class="text-[11px] text-zinc-400">Verbrannt</div>
-            </div>
-          </div>
-
-          <div class="mt-5 grid grid-cols-3 gap-4 border-t border-zinc-800/80 pt-4">
-            <div>
-              <div class="mb-1 flex justify-between text-[11px]">
-                <span class="font-semibold text-zinc-300">Carbs</span>
-                <span id="nutCarbsVal" class="font-mono text-zinc-400">0 / 425g</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-                <div id="nutCarbsBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
-              </div>
-            </div>
-            <div>
-              <div class="mb-1 flex justify-between text-[11px]">
-                <span class="font-semibold text-zinc-300">Protein</span>
-                <span id="nutProteinVal" class="font-mono text-zinc-400">0 / 190g</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-                <div id="nutProteinBar" class="h-full rounded-full bg-cyan-400 transition-all duration-300" style="width:0%"></div>
-              </div>
-            </div>
-            <div>
-              <div class="mb-1 flex justify-between text-[11px]">
-                <span class="font-semibold text-zinc-300">Fett</span>
-                <span id="nutFatVal" class="font-mono text-zinc-400">0 / 95g</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-                <div id="nutFatBar" class="h-full rounded-full bg-amber-400 transition-all duration-300" style="width:0%"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Meals List -->
-        <section class="space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="text-base font-bold text-white">Ernährung</h3>
-            <button id="nutDetailsBtn" type="button" class="text-xs font-semibold text-emerald-400 hover:underline">Nährwerte &amp; Mikros</button>
-          </div>
-
-          <div id="nutMealsContainer" class="divide-y divide-zinc-800/80 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/75"></div>
-        </section>
-
-        <!-- Mikronährstoffe Panel (toggled) -->
-        <section id="nutMicrosPanel" class="hidden rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-white">Tages-Nährwerte &amp; Elektrolyte</h4>
-            <button id="nutCloseMicrosBtn" type="button" class="text-xs text-zinc-400 hover:text-white">Schließen</button>
-          </div>
-          <div id="nutMicrosGrid" class="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4"></div>
-        </section>
-
-        <!-- Modal: Add Food / Search / Barcode Scanner -->
-        <div id="nutSearchModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-          <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-zinc-950 shadow-2xl sm:rounded-3xl">
-            <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
-              <div class="flex items-center gap-2.5">
-                <span id="nutModalMealEmoji" class="text-xl">☕</span>
-                <h3 id="nutModalMealTitle" class="text-base font-bold text-white">Frühstück</h3>
-              </div>
-              <button id="nutCloseSearchBtn" type="button" class="tap-target rounded-full bg-zinc-800 p-2 text-zinc-300 hover:text-white">✕</button>
-            </div>
-
-            <!-- Action Tiles: Suche, Barcode, Quick Add, Gericht -->
-            <div class="grid grid-cols-4 gap-2 px-4 pt-4">
-              <button type="button" id="nutTileSearch" class="flex flex-col items-center gap-1 rounded-2xl border border-emerald-500/50 bg-emerald-500/15 p-2.5 text-[11px] font-semibold text-emerald-300">
-                <span class="text-lg">🔍</span><span>Suche</span>
-              </button>
-              <button type="button" id="nutTileBarcode" class="flex flex-col items-center gap-1 rounded-2xl border border-zinc-800 bg-zinc-900 p-2.5 text-[11px] font-semibold text-zinc-300 hover:border-cyan-500/50">
-                <span class="text-lg">📷</span><span>Barcode</span>
-              </button>
-              <button type="button" id="nutTileQuick" class="flex flex-col items-center gap-1 rounded-2xl border border-zinc-800 bg-zinc-900 p-2.5 text-[11px] font-semibold text-zinc-300 hover:border-amber-500/50">
-                <span class="text-lg">⚡</span><span>Quick</span>
-              </button>
-              <button type="button" id="nutTileMeal" class="flex flex-col items-center gap-1 rounded-2xl border border-zinc-800 bg-zinc-900 p-2.5 text-[11px] font-semibold text-zinc-300 hover:border-violet-500/50">
-                <span class="text-lg">🍱</span><span>Gericht</span>
-              </button>
-            </div>
-
-            <!-- Barcode Scanner Area (Hidden by default) -->
-            <div id="nutBarcodeBox" class="hidden space-y-2 px-4 pt-3">
-              <div id="nutQrReader" class="overflow-hidden rounded-xl border border-zinc-800 bg-black"></div>
-              <div class="flex gap-2">
-                <input id="nutManualEan" type="text" placeholder="Oder EAN manuell eingeben..." class="flex-1 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none" />
-                <button id="nutLookupEanBtn" type="button" class="rounded-xl bg-cyan-500 px-3 py-2 text-xs font-bold text-zinc-950">Suchen</button>
-              </div>
-              <p id="nutBarcodeStatus" class="text-[11px] text-zinc-400">Kamera auf den Strichcode halten – nutzt OpenFoodFacts.</p>
-            </div>
-
-            <!-- Search Input -->
-            <div class="px-4 pt-3 space-y-2.5">
-              <div class="relative">
-                <input id="nutSearchInput" type="text" placeholder="Was hast du gegessen?" class="w-full rounded-xl border border-emerald-500/40 bg-zinc-900 pl-4 pr-10 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-400 focus:outline-none" />
-                <button id="nutClearSearchBtn" type="button" class="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300 hover:text-white">✕</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="nutFilterFavBtn" type="button" class="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-300 transition hover:border-amber-400/50">★ Favoriten</button>
-                <button id="nutFilterCustomBtn" type="button" class="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-300 transition hover:border-cyan-400/50">Meine</button>
-              </div>
-              <div id="nutRecentSearchesBox" class="hidden space-y-1.5 pt-1">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Letzte Suchen</div>
-                <div id="nutRecentSearchesList" class="flex flex-wrap gap-1.5"></div>
-              </div>
-            </div>
-
-            <!-- Food List -->
-            <div id="nutFoodResults" class="touch-scroll flex-1 divide-y divide-zinc-800/70 overflow-y-auto px-4 py-2"></div>
-
-            <!-- Food Detail View (Hidden until item clicked) -->
-            <div id="nutFoodDetailView" class="hidden flex-1 flex-col overflow-y-auto px-4 py-3 space-y-4">
-              <div class="flex items-center justify-between">
-                <button id="nutDetailBackBtn" type="button" class="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800">← Zurück</button>
-                <button id="nutDetailFavBtn" type="button" class="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-400 hover:text-amber-300" aria-label="Favorit">☆</button>
-              </div>
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 text-center">
-                <h4 id="nutDetailName" class="text-base font-bold text-white">–</h4>
-                <p id="nutDetailBrand" class="mt-0.5 text-xs text-zinc-400">–</p>
-                <div class="mt-4 grid grid-cols-4 gap-2 text-center">
-                  <div><div id="nutDetailKcal" class="text-base font-extrabold text-white">0</div><div class="text-[10px] text-zinc-400">kcal</div></div>
-                  <div><div id="nutDetailC" class="text-base font-extrabold text-emerald-400">0g</div><div class="text-[10px] text-zinc-400">Carbs</div></div>
-                  <div><div id="nutDetailP" class="text-base font-extrabold text-cyan-400">0g</div><div class="text-[10px] text-zinc-400">Protein</div></div>
-                  <div><div id="nutDetailF" class="text-base font-extrabold text-amber-400">0g</div><div class="text-[10px] text-zinc-400">Fett</div></div>
-                </div>
-                <div class="mt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] font-medium">
-                  <span class="inline-flex items-center gap-1 text-cyan-400">✓ Verifizierte Nährwerte</span>
-                  <span class="inline-flex items-center gap-1 text-emerald-400">↺ Zuletzt geloggt</span>
-                </div>
-              </div>
-              <div>
-                <div class="mb-2 text-xs font-bold text-zinc-300">Food Rating</div>
-                <div id="nutDetailRatings" class="flex flex-wrap gap-1.5"></div>
-              </div>
-              <div class="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3.5 space-y-3">
-                <div class="flex items-center gap-2">
-                  <input id="nutDetailAmount" type="number" min="0.1" step="any" value="100" class="w-24 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-bold text-white focus:border-cyan-500 focus:outline-none" />
-                  <select id="nutDetailUnitSelect" class="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-cyan-500 focus:outline-none">
-                    <option value="1">Gramm (g)</option>
-                  </select>
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-frac="0.125" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">⅛</button>
-                  <button type="button" data-frac="0.25" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">¼</button>
-                  <button type="button" data-frac="0.333" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">⅓</button>
-                  <button type="button" data-frac="0.5" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">½</button>
-                  <button type="button" data-frac="1" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">1×</button>
-                  <button type="button" data-frac="1.5" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">1,5×</button>
-                  <button type="button" data-frac="2" class="nut-frac-btn rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-cyan-400/60 hover:text-white">2×</button>
-                </div>
-                <button id="nutDetailAddBtn" type="button" class="w-full rounded-full bg-cyan-500 py-3 text-sm font-bold text-zinc-950 transition hover:bg-cyan-400">Hinzufügen</button>
-              </div>
-            </div>
-
-            <div class="border-t border-zinc-800 p-4">
-              <button id="nutDoneSearchBtn" type="button" class="w-full rounded-full bg-white py-3 text-sm font-bold text-zinc-950 transition hover:bg-zinc-200">
-                Fertig
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Modal: Create Menu (Quick Add / Neues Lebensmittel / Neues Gericht) -->
-        <div id="nutCreateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div class="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold text-white">Was möchtest du erstellen?</h3>
-              <button id="nutCloseCreateBtn" type="button" class="rounded-full bg-zinc-800 p-2 text-zinc-300 hover:text-white">✕</button>
-            </div>
-            <div id="nutCreateMenu" class="space-y-2.5">
-              <button type="button" data-create-mode="quick" class="flex w-full items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-3.5 text-left hover:border-amber-500/40">
-                <span class="text-2xl">⚡</span>
-                <div><div class="text-sm font-bold text-white">Quick Add</div><div class="text-xs text-zinc-400">Kalorien &amp; Makros direkt eintragen</div></div>
-              </button>
-              <button type="button" data-create-mode="food" class="flex w-full items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-3.5 text-left hover:border-emerald-500/40">
-                <span class="text-2xl">🥕</span>
-                <div><div class="text-sm font-bold text-white">Neues Lebensmittel</div><div class="text-xs text-zinc-400">Eigenes Item dauerhaft speichern</div></div>
-              </button>
-              <button type="button" data-create-mode="meal" class="flex w-full items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-3.5 text-left hover:border-cyan-500/40">
-                <span class="text-2xl">🍱</span>
-                <div><div class="text-sm font-bold text-white">Neues Gericht (Meal)</div><div class="text-xs text-zinc-400">Mehrere Zutaten zusammenfassen</div></div>
-              </button>
-            </div>
-
-            <!-- Dynamic Form Container -->
-            <div id="nutCreateFormWrap" class="hidden space-y-3"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= TAB 3: PARSER ================= -->
+      <!-- ================= TAB 4: PARSER ================= -->
       <div id="tab-parser" class="tab-view hidden space-y-6">
         <section class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 shadow-xl">
           <div class="border-b border-zinc-800/80 px-5 py-4">
@@ -887,7 +651,7 @@
         </section>
       </div>
 
-      <!-- ================= TAB 4: WORKOUTS ================= -->
+      <!-- ================= TAB 5: WORKOUTS ================= -->
       <div id="tab-workouts" class="tab-view hidden space-y-6">
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -906,7 +670,70 @@
         </section>
       </div>
 
-      <!-- ================= TAB 5: SETUP ================= -->
+      <!-- ================= TAB 6: KI-COACH ================= -->
+      <div id="tab-coach" class="tab-view hidden space-y-4">
+        <section class="flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/80 shadow-xl" style="min-height: 62vh; max-height: 76vh;">
+          <!-- Coach Header + Live Data Status Badge -->
+          <div class="border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-lg ring-1 ring-emerald-500/30">
+                  🤖
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-sm font-bold text-white sm:text-base">KI-Coach (Hypertrophy OS)</h2>
+                  <p class="text-[11px] text-zinc-400">Hat automatisch Live-Zugriff auf deinen aktuellen Check-in &amp; alle 3 Ampeln.</p>
+                </div>
+              </div>
+              <button id="clearChatBtn" type="button" class="tap-target shrink-0 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-rose-500/50 hover:text-rose-300">
+                Chat leeren
+              </button>
+            </div>
+
+            <!-- Injected Live Context Pills -->
+            <div id="coachContextBadges" class="mt-3 flex flex-wrap gap-1.5 text-[10px] font-medium">
+              <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">Modus: Aufbau</span>
+              <span class="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-300">Gewicht: –</span>
+              <span class="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-300">Schritte: –</span>
+              <span class="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-300">Kalorien: –</span>
+              <span class="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-300">Progress Sets: –</span>
+            </div>
+          </div>
+
+          <!-- Quick Prompt Chips -->
+          <div class="flex gap-2 overflow-x-auto border-b border-zinc-800/60 bg-zinc-950/40 px-4 py-2.5 touch-scroll">
+            <button type="button" data-quick-prompt="Analysiere meine aktuelle Woche komplett anhand meiner Daten und Ampeln." class="quick-prompt-btn shrink-0 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+              Analysiere meine Woche
+            </button>
+            <button type="button" data-quick-prompt="Warum steht meine Kalorien-Ampel aktuell genau so und wie sollte ich vorgehen?" class="quick-prompt-btn shrink-0 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+              Warum steht meine Kalorien-Ampel so?
+            </button>
+            <button type="button" data-quick-prompt="Was soll ich nächste Woche konkret bei Training, Kalorien und Schritten anpassen?" class="quick-prompt-btn shrink-0 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+              Was soll ich nächste Woche anpassen?
+            </button>
+          </div>
+
+          <!-- Scrollable Chat Messages -->
+          <div id="chatMessages" class="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 touch-scroll">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Chat Input Bar -->
+          <form id="chatForm" class="border-t border-zinc-800/80 bg-zinc-950/80 p-3 sm:p-4">
+            <div class="flex items-end gap-2">
+              <textarea id="chatInput" rows="1" placeholder="Frag deinen KI-Coach etwas zu deinen Daten..." class="max-h-28 flex-1 resize-none rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-cyan-500 focus:outline-none"></textarea>
+              <button id="chatSendBtn" type="submit" class="tap-target flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:opacity-50">
+                <span>Senden</span>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- ================= TAB 7: SETUP ================= -->
       <div id="tab-setup" class="tab-view hidden space-y-6">
         <section class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-5">
           <div>
@@ -952,29 +779,33 @@
     </footer>
   </div>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md lg:hidden">
-    <button type="button" data-tab="overview" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition">
+  <!-- Mobile Bottom Navigation Bar (7 compact items) -->
+  <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md lg:hidden">
+    <button type="button" data-tab="overview" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
       <span>Start</span>
     </button>
-    <button type="button" data-tab="progress" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition">
+    <button type="button" data-tab="progress" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
       <span>Progress</span>
     </button>
-    <button type="button" data-tab="weight" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition">
+    <button type="button" data-tab="weight" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
       <span>Gewicht</span>
     </button>
-    <button type="button" data-tab="parser" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition">
+    <button type="button" data-tab="parser" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
       <span>Parser</span>
     </button>
-    <button type="button" data-tab="workouts" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition">
+    <button type="button" data-tab="workouts" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
       <span>Workouts</span>
     </button>
-    <button type="button" data-tab="setup" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition">
+    <button type="button" data-tab="coach" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+      <span>Coach</span>
+    </button>
+    <button type="button" data-tab="setup" class="bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
       <span>Setup</span>
     </button>
@@ -984,6 +815,7 @@
     // --- Core Constants & State ---
     const STORAGE_KEY = 'tomsprogress_edge_v2';
     const ANCHOR_DATE = new Date('2026-12-19T12:00:00');
+    const apiKey = ""; // Leave empty – provided automatically in runtime
 
     const sidebar = document.getElementById('sidebar');
     const sidebarBackdrop = document.getElementById('sidebarBackdrop');
@@ -996,6 +828,8 @@
     const cardioTorsoLevelInput = document.getElementById('cardioTorsoLevel');
     const cardioLimbsMinInput = document.getElementById('cardioLimbsMin');
     const cardioLimbsLevelInput = document.getElementById('cardioLimbsLevel');
+
+    let activeTab = 'overview';
     let appMode = 'bulk'; // 'bulk' (Aufbau, default) or 'cut' (Diät)
     let selectedWeeks = 12;
     let selectedWeightWeeks = 12;
@@ -1003,8 +837,11 @@
     let selectedExerciseName = null;
 
     let appHistory = { weeklyCheckins: [], exerciseLogs: {} };
+    let chatHistory = [];
+    let lastEvaluationSnapshot = null;
     let exerciseProgressChartInstance = null;
     let weightHistoryChartInstance = null;
+
     const avg = (arr) => arr && arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
     const fmtInt = (n) => Math.round(n || 0).toLocaleString('de-DE');
     const fmtDec = (n, d = 1) => Number(n || 0).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1021,7 +858,7 @@
       return years.size > 1;
     };
 
-    // --- 10 Random Demo Scenarios Generator (Tests all Ampel combinations) ---
+    // --- 10 Random Demo Scenarios Generator ---
     let lastScenarioIdx = -1;
 
     function generateFullYearDemoData() {
@@ -1038,13 +875,11 @@
         { name: '10/10: 5-Tage Gelb (13/15 Sets, Waage Optimal)', days: 5, pSets: [16, 15, 14, 13], gainPerW: 0.18, kcal: 3400, steps: [5300, 10900, 10400, 10600, 10100, 10800, 10300, 10700, 10500] }
       ];
 
-      // Pick a random scenario different from the last one
       let idx = Math.floor(Math.random() * scenarios.length);
       if (idx === lastScenarioIdx) idx = (idx + 1) % scenarios.length;
       lastScenarioIdx = idx;
       const sc = scenarios[idx];
 
-      // Build 6 weeks of history so 2-3 week trends & Ampeln calculate accurately
       const weeklyCheckins = [];
       const baseW = 87.5;
       for (let w = 5; w >= 0; w--) {
@@ -1064,7 +899,6 @@
         });
       }
 
-      // Build 6-week exercise logs demonstrating all 4 Progress states + excluded exercises
       const exerciseLogs = {};
       const exDefs = [
         { name: 'Incline Chest Press', w0: 95, w1: 102.5, r0: 8, r1: 9 },
@@ -1177,18 +1011,6 @@ Ziel Schritte: 10000`;
       showToast(`Demo geladen: ${sc.name}`, 'cyan');
     }
 
-    function generateDateLabels(count, endDate = ANCHOR_DATE) {
-      const labels = [];
-      const base = new Date(endDate);
-      base.setHours(0, 0, 0, 0);
-      for (let i = count - 1; i >= 0; i--) {
-        const d = new Date(base);
-        d.setDate(base.getDate() - i);
-        labels.push(formatShortDate(d));
-      }
-      return labels;
-    }
-
     function showToast(msg, tone = 'emerald') {
       const el = document.getElementById('toastBanner');
       const colors = {
@@ -1196,7 +1018,7 @@ Ziel Schritte: 10000`;
         cyan: 'border-cyan-500/40 text-cyan-200',
         rose: 'border-rose-500/40 text-rose-200'
       }[tone] || 'border-emerald-500/40 text-emerald-200';
-      el.className = `fixed right-4 top-20 z-50 max-w-sm rounded-xl border bg-zinc-900/95 px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-md ${colors}`;
+      el.className = `fixed right-4 top-24 z-50 max-w-sm rounded-xl border bg-zinc-900/95 px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-md ${colors}`;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._timer);
@@ -1208,9 +1030,9 @@ Ziel Schritte: 10000`;
       overview: 'Übersicht',
       progress: 'Progress',
       weight: 'Gewichtsverlauf',
-      nutrition: 'Kalorien-Tracker',
       parser: 'Parser',
       workouts: 'Workouts',
+      coach: 'KI-Coach',
       setup: 'Setup'
     };
 
@@ -1232,7 +1054,6 @@ Ziel Schritte: 10000`;
 
       document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'TomsProgress Edge';
 
-      // Sidebar button active state
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = isActive
@@ -1240,12 +1061,11 @@ Ziel Schritte: 10000`;
           : 'nav-btn tap-target flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200 transition';
       });
 
-      // Bottom nav button active state
       document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = isActive
-          ? 'bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold text-cyan-400 transition'
-          : 'bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-zinc-500 transition';
+          ? 'bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-semibold text-cyan-400 transition'
+          : 'bottom-nav-btn tap-target flex flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-medium text-zinc-500 transition';
       });
 
       closeSidebar();
@@ -1254,31 +1074,84 @@ Ziel Schritte: 10000`;
         renderProgressAnalyzer();
       } else if (tab === 'weight') {
         renderWeightHistoryTab();
-      } else if (tab === 'nutrition') {
-        renderNutritionTab();
+      } else if (tab === 'coach') {
+        updateCoachContextBadges();
+        renderChatMessages();
       }
-      // Re-trigger staggered pop-in animation on visible cards
+
       if (target) {
-        const cards = target.querySelectorAll('section, section > div.rounded-2xl');
-        cards.forEach((el, idx) => {
-          el.classList.remove('pop-in');
-          void el.offsetWidth; // Force reflow so animation restarts cleanly
-          el.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
-          el.classList.add('pop-in');
-        });
+        registerScrollReveals(target, true);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    document.getElementById('openSidebarBtn').addEventListener('click', openSidebar);
-    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
-    sidebarBackdrop.addEventListener('click', closeSidebar);
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-    document.querySelectorAll('[data-goto-tab]').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
-    });
+    // --- Scroll-Reveal Engine (IntersectionObserver) ---
+    let scrollRevealObserver = null;
+
+    function ensureScrollRevealObserver() {
+      if (scrollRevealObserver) return scrollRevealObserver;
+      if (!('IntersectionObserver' in window)) return null;
+
+      scrollRevealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+          if (entry.isIntersecting) {
+            const delay = Number(el.dataset.revealDelay || 0);
+            clearTimeout(el._revealTimer);
+            el._revealTimer = setTimeout(() => {
+              el.classList.add('is-visible');
+            }, delay);
+          } else {
+            // Smoothly hide again when scrolled out of view so it re-animates on return
+            clearTimeout(el._revealTimer);
+            el.classList.remove('is-visible');
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      return scrollRevealObserver;
+    }
+
+    function registerScrollReveals(scope = document, reset = false) {
+      if (!scope) return;
+      const selector = [
+        'section',
+        'section > div.rounded-2xl',
+        '.ex-card',
+        '[data-toggle-workout]',
+        '#weightHistoryList > div'
+      ].join(', ');
+
+      const items = scope.querySelectorAll(selector);
+      const observer = ensureScrollRevealObserver();
+      let staggerIdx = 0;
+
+      items.forEach((el) => {
+        if (reset) {
+          el.classList.remove('is-visible');
+        }
+        if (!el.classList.contains('scroll-reveal')) {
+          el.classList.add('scroll-reveal');
+        }
+        const delayMs = Math.min((staggerIdx % 8) * 55, 385);
+        el.dataset.revealDelay = String(delayMs);
+        staggerIdx++;
+
+        if (!observer) {
+          el.classList.add('is-visible');
+          return;
+        }
+
+        // Unobserve before re-observing so tab switches cleanly re-trigger animations
+        observer.unobserve(el);
+        if (!el.classList.contains('is-visible')) {
+          observer.observe(el);
+        }
+      });
+    }
 
     // --- Intelligent Multi-Week Exercise Progression Analyzer ---
     function analyzeExercise(name, entries) {
@@ -1364,12 +1237,11 @@ Ziel Schritte: 10000`;
       const cutoffDate = new Date(ANCHOR_DATE);
       cutoffDate.setDate(cutoffDate.getDate() - selectedWeeks * 7);
 
-      const allAnalyses = Object.keys(appHistory.exerciseLogs).map(name => {
+      const allAnalyses = Object.keys(appHistory.exerciseLogs || {}).map(name => {
         const filteredEntries = (appHistory.exerciseLogs[name] || []).filter(e => new Date(e.dateISO) >= cutoffDate);
         return analyzeExercise(name, filteredEntries);
       }).filter(a => a.entries.length > 0);
 
-      // Update summary counts
       const counts = { progress: 0, transition: 0, plateau: 0, decline: 0 };
       allAnalyses.forEach(a => { if (counts[a.status] !== undefined) counts[a.status]++; });
       document.getElementById('countProgress').textContent = counts.progress;
@@ -1377,14 +1249,12 @@ Ziel Schritte: 10000`;
       document.getElementById('countPlateau').textContent = counts.plateau;
       document.getElementById('countDecline').textContent = counts.decline;
 
-      // Apply search + status filter
       const visible = allAnalyses.filter(a => {
         if (searchQuery && !a.name.toLowerCase().includes(searchQuery)) return false;
         if (activeStatusFilter && a.status !== activeStatusFilter) return false;
         return true;
       });
 
-      // Active filter bar
       const filterBar = document.getElementById('activeStatusFilterBar');
       if (activeStatusFilter) {
         const names = { progress: 'Starker Progress', transition: 'Gewicht erhöht', plateau: 'Stagniert', decline: 'Leistungsrückgang' };
@@ -1400,7 +1270,7 @@ Ziel Schritte: 10000`;
       if (!visible.length) {
         container.innerHTML = `
           <div class="col-span-full rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/50 p-10 text-center text-sm text-zinc-500">
-            Keine Übungen für diesen Filter gefunden. Lade <strong>1 Jahr Demo-Daten</strong> oder passe Zeitraum/Suche an.
+            Keine Übungen für diesen Filter gefunden. Lade <strong>Demo-Daten</strong> oder passe Zeitraum/Suche an.
           </div>`;
         document.getElementById('selectedExerciseChartCard').classList.add('hidden');
         return;
@@ -1413,7 +1283,6 @@ Ziel Schritte: 10000`;
         decline: { card: 'border-rose-500/25 hover:border-rose-500/50', badge: 'bg-rose-500/15 text-rose-300 border border-rose-500/30' }
       };
 
-      // Ensure a valid selected exercise for chart
       if (!selectedExerciseName || !visible.some(v => v.name === selectedExerciseName)) {
         selectedExerciseName = visible[0].name;
       }
@@ -1422,12 +1291,12 @@ Ziel Schritte: 10000`;
         const st = statusStyles[a.status];
         const isSelected = a.name === selectedExerciseName;
         const deltaStr = `${a.e1rmDeltaPct >= 0 ? '+' : ''}${fmtDec(a.e1rmDeltaPct, 1)}%`;
-      const isExcludedFromProgressSets = /hyper\s*extension|unterarm\s*curl|forearm\s*curl/i.test(a.name);
+        const isExcludedFromProgressSets = /hyper\s*extension|unterarm\s*curl|forearm\s*curl/i.test(a.name);
         return `
-          <button type="button" data-select-ex="${a.name}" class="ex-card flex w-full flex-col justify-between rounded-2xl border bg-zinc-900/70 p-4 text-left transition ${st.card} ${isSelected ? 'ring-2 ring-cyan-500/60 bg-zinc-900' : ''}">
+          <button type="button" data-select-ex="${escapeHtml(a.name)}" class="ex-card flex w-full flex-col justify-between rounded-2xl border bg-zinc-900/70 p-4 text-left transition ${st.card} ${isSelected ? 'ring-2 ring-cyan-500/60 bg-zinc-900' : ''}">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <h4 class="text-sm font-bold text-white">${a.name}</h4>
+                <h4 class="text-sm font-bold text-white">${escapeHtml(a.name)}</h4>
                 <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${st.badge}">${a.badge}</span>
               </div>
               ${isExcludedFromProgressSets ? '<div class="mt-1.5 inline-block rounded-md border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[10px] font-medium text-zinc-400">Zählt nicht zu Progress Sets</div>' : ''}
@@ -1449,6 +1318,91 @@ Ziel Schritte: 10000`;
 
       const activeAnalysis = visible.find(v => v.name === selectedExerciseName) || visible[0];
       renderExerciseChart(activeAnalysis);
+      registerScrollReveals(container, false);
+    }
+
+    function renderExerciseChart(analysis) {
+      const card = document.getElementById('selectedExerciseChartCard');
+      if (!analysis || !analysis.entries || analysis.entries.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      const statusBadges = {
+        progress: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+        transition: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
+        plateau: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+        decline: 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+      };
+
+      document.getElementById('selExTitle').textContent = analysis.name;
+      const badgeEl = document.getElementById('selExBadge');
+      badgeEl.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusBadges[analysis.status] || 'bg-zinc-800 text-zinc-300'}`;
+      badgeEl.textContent = analysis.badge;
+      document.getElementById('selExDesc').textContent = analysis.explanation;
+
+      const ctx = document.getElementById('exerciseProgressChart').getContext('2d');
+      if (exerciseProgressChartInstance) exerciseProgressChartInstance.destroy();
+
+      const multiYearEx = spansMultipleYears(analysis.entries);
+      const labels = analysis.entries.map(e => {
+        const dt = new Date(e.dateISO + 'T12:00:00');
+        return multiYearEx ? formatDateWithYear(dt, true) : formatShortDate(dt);
+      });
+      const e1rmData = analysis.entries.map(e => e.e1rm);
+      const weightData = analysis.entries.map(e => e.weight);
+
+      exerciseProgressChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'e1RM (kg)',
+              data: e1rmData,
+              borderColor: '#a78bfa',
+              backgroundColor: 'rgba(167, 139, 250, 0.14)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#a78bfa',
+              pointRadius: 3.5,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Top-Set (kg)',
+              data: weightData,
+              borderColor: '#10b981',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointBackgroundColor: '#10b981',
+              pointRadius: 3,
+              tension: 0.25,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#18181b',
+              titleColor: '#f4f4f5',
+              bodyColor: '#d4d4d8',
+              borderColor: '#27272a',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 8
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } }
+          }
+        }
+      });
     }
 
     // --- Gewichtsverlauf Tab Renderer ---
@@ -1478,7 +1432,6 @@ Ziel Schritte: 10000`;
         return;
       }
 
-      // Build Chart.js Multi-Axis Chart
       const labels = filtered.map(c => {
         const dt = new Date(c.dateISO + 'T12:00:00');
         return spansMultipleYears(filtered) ? formatDateWithYear(dt, true) : formatShortDate(dt);
@@ -1590,7 +1543,6 @@ Ziel Schritte: 10000`;
         }
       });
 
-      // Render Chronology Rows (newest first)
       listEl.innerHTML = [...filtered].reverse().map((c, idx, arr) => {
         const prev = arr[idx + 1];
         const diff = prev ? c.avgWeight - prev.avgWeight : 0;
@@ -1616,90 +1568,7 @@ Ziel Schritte: 10000`;
           </div>
         `;
       }).join('');
-    }
-
-    function renderExerciseChart(analysis) {
-      const card = document.getElementById('selectedExerciseChartCard');
-      if (!analysis || !analysis.entries || analysis.entries.length === 0) {
-        card.classList.add('hidden');
-        return;
-      }
-      card.classList.remove('hidden');
-
-      const statusBadges = {
-        progress: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-        transition: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
-        plateau: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-        decline: 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-      };
-
-      document.getElementById('selExTitle').textContent = analysis.name;
-      const badgeEl = document.getElementById('selExBadge');
-      badgeEl.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusBadges[analysis.status] || 'bg-zinc-800 text-zinc-300'}`;
-      badgeEl.textContent = analysis.badge;
-      document.getElementById('selExDesc').textContent = analysis.explanation;
-
-      const ctx = document.getElementById('exerciseProgressChart').getContext('2d');
-      if (exerciseProgressChartInstance) exerciseProgressChartInstance.destroy();
-
-      const multiYearEx = spansMultipleYears(analysis.entries);
-      const labels = analysis.entries.map(e => {
-        const dt = new Date(e.dateISO + 'T12:00:00');
-        return multiYearEx ? formatDateWithYear(dt, true) : formatShortDate(dt);
-      });
-      const e1rmData = analysis.entries.map(e => e.e1rm);
-      const weightData = analysis.entries.map(e => e.weight);
-
-      exerciseProgressChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'e1RM (kg)',
-              data: e1rmData,
-              borderColor: '#a78bfa',
-              backgroundColor: 'rgba(167, 139, 250, 0.14)',
-              borderWidth: 2.5,
-              pointBackgroundColor: '#a78bfa',
-              pointRadius: 3.5,
-              tension: 0.3,
-              fill: true
-            },
-            {
-              label: 'Top-Set (kg)',
-              data: weightData,
-              borderColor: '#10b981',
-              borderWidth: 2,
-              borderDash: [5, 4],
-              pointBackgroundColor: '#10b981',
-              pointRadius: 3,
-              tension: 0.25,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#18181b',
-              titleColor: '#f4f4f5',
-              bodyColor: '#d4d4d8',
-              borderColor: '#27272a',
-              borderWidth: 1,
-              padding: 10,
-              cornerRadius: 8
-            }
-          },
-          scales: {
-            x: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
-            y: { grid: { color: 'rgba(39,39,42,0.4)' }, ticks: { color: '#a1a1aa', font: { size: 11 } } }
-          }
-        }
-      });
+      registerScrollReveals(listEl, false);
     }
 
     // --- Parsing Helpers ---
@@ -1715,8 +1584,8 @@ Ziel Schritte: 10000`;
 
     function extractProgressSets(text) {
       const patterns = [
-        /progress\s*sets?(?:\s+der\s+woche)?\s*[:\-=]?\s*(\d+)/i,
-        /(\d+)\s*progress\s*sets?/i
+        /progress\s*sets?(?:\s+der\s+woche)?\s*[:\-=]?\s*(\-?\d+)/i,
+        /(\-?\d+)\s*progress\s*sets?/i
       ];
       for (const re of patterns) {
         const match = text.match(re);
@@ -1795,10 +1664,8 @@ Ziel Schritte: 10000`;
       const stepsRaw = extractHealthBlock(text, /Schritte\s*:/);
       const stepsIgnoredFirst = ignoreFirstStep.checked && stepsRaw.length > 1;
       const stepsData = stepsIgnoredFirst ? stepsRaw.slice(1) : [...stepsRaw];
-      const stepsChartValues = [...stepsData].reverse();
 
       const weightRaw = extractHealthBlock(text, /Gewicht\s*:/);
-      const weightChartValues = [...weightRaw].reverse();
 
       const dailyKcalVal = parseFloat(dailyCaloriesInput.value);
       const avgCalories = !isNaN(dailyKcalVal) && dailyKcalVal > 0 ? dailyKcalVal : 0;
@@ -1851,6 +1718,7 @@ Ziel Schritte: 10000`;
       document.getElementById('kpiWeightMeta').textContent = weightRaw.length
         ? `${weightRaw.length} ${weightRaw.length === 1 ? 'Messung' : 'Messungen'} • Spanne: ${fmtDec(Math.min(...weightRaw))} – ${fmtDec(Math.max(...weightRaw))} kg`
         : 'Keine Messungen erkannt';
+
       document.getElementById('kpiCalories').textContent = avgCalories > 0 ? fmtInt(avgCalories) : '–';
       document.getElementById('kpiCaloriesMeta').textContent = avgCalories > 0
         ? `Fester Tageswert (Parser-Eingabe)`
@@ -1874,7 +1742,7 @@ Ziel Schritte: 10000`;
       document.getElementById('kpiVolume').textContent = totalVolume > 0 ? fmtInt(totalVolume) : '–';
       document.getElementById('kpiWorkoutMeta').textContent = `${workouts.length} Workout${workouts.length === 1 ? '' : 's'} | ${totalWorkoutSets} Sätze`;
 
-      // Ampel Evaluation
+      // Progress-Ampel Evaluation
       const isCutMode = appMode === 'cut';
       const greenThreshold = isCutMode ? 0 : (days === 5 ? 15 : 12);
       const amberThreshold = isCutMode ? -2 : (days === 5 ? 12 : 10);
@@ -1931,6 +1799,7 @@ Ziel Schritte: 10000`;
       document.getElementById('ampelPill').className = `rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${palette.badge}`;
       document.getElementById('ampelPill').textContent = label;
       document.getElementById('ampelMessage').textContent = msg;
+
       if (appendToHistory && (weightRaw.length || stepsData.length || avgCalories > 0 || workouts.length)) {
         const todayISO = ANCHOR_DATE.toISOString().slice(0, 10);
         const cardioTorso = {
@@ -1946,7 +1815,7 @@ Ziel Schritte: 10000`;
           avgWeight: weightRaw.length ? Number(avg(weightRaw).toFixed(2)) : 0,
           avgSteps: stepsData.length ? Math.round(avg(stepsData)) : 0,
           avgCalories: avgCalories > 0 ? Math.round(avgCalories) : 0,
-          extraSaltGrams,
+          extraSaltGrams: extraSaltWeeklyGrams,
           cardioTorso,
           cardioLimbs,
           potassium: potassiumRaw.length ? Math.round(avgK) : 0,
@@ -1978,9 +1847,31 @@ Ziel Schritte: 10000`;
         saveToStorage();
       }
 
-      updateExtraAmpeln(progressSets, days, weightRaw);
+      const extraAmpelInfo = updateExtraAmpeln(progressSets, days, weightRaw);
+
+      lastEvaluationSnapshot = {
+        mode: isCutMode ? 'Diät' : 'Aufbau',
+        avgWeight: currentAvgWeight,
+        avgSteps: stepsData.length ? Math.round(avgSteps) : 0,
+        targetSteps,
+        avgCalories: Math.round(avgCalories),
+        progressSets,
+        trainingDays: days,
+        greenThreshold,
+        totalVolume: Math.round(totalVolume),
+        totalWorkoutSets,
+        avgK: Math.round(avgK),
+        avgNa: Math.round(avgNa),
+        progressAmpel: { label, message: msg },
+        weightAmpel: extraAmpelInfo.weightAmpel,
+        kcalAmpel: extraAmpelInfo.kcalAmpel,
+        weeklyGainGrams: extraAmpelInfo.weeklyGainGrams,
+        workouts
+      };
+
       renderWorkouts(workouts);
       updateHistoryCounters();
+      updateCoachContextBadges();
     }
 
     function updateModeUI() {
@@ -1996,7 +1887,6 @@ Ziel Schritte: 10000`;
           : 'tap-target rounded-full px-3 py-1 transition text-zinc-400 hover:text-white';
       }
 
-      // Update Progress-Ampel Legende
       const pLegend = document.getElementById('progressLegendBox');
       if (pLegend) {
         if (isCut) {
@@ -2012,7 +1902,6 @@ Ziel Schritte: 10000`;
         }
       }
 
-      // Update Gewichts-Ampel 3-Szenarien-Box labels
       const wg = document.getElementById('weightLegendGreen');
       const wa = document.getElementById('weightLegendAmber');
       const wr = document.getElementById('weightLegendRed');
@@ -2043,7 +1932,6 @@ Ziel Schritte: 10000`;
       const prevCheckin = checkins.length >= 2 ? checkins[checkins.length - 2] : null;
       const isCut = appMode === 'cut';
 
-      // Muster-Erkennung: Schritte & Stairmaster-Cardio als mögliche Progress-Bremse
       const targetSteps = Number(targetStepsInput.value) || 10000;
       const latestSteps = latestCheckin?.avgSteps || 0;
       const cardioT = Number(cardioTorsoMinInput.value) || latestCheckin?.cardioTorso?.minutes || 0;
@@ -2062,7 +1950,6 @@ Ziel Schritte: 10000`;
         activityNote = ` Muster-Hinweis: Ø ${fmtInt(latestSteps)} Schritte liegen deutlich über deinem Ziel (${fmtInt(targetSteps)}) – ggf. Ursache für fehlenden Überschuss.`;
       }
 
-      // Determine 2-3 week weight trend (g / week)
       let weeklyGainGrams = null;
       let weeksSpan = 0;
       if (checkins.length >= 4) {
@@ -2084,14 +1971,17 @@ Ziel Schritte: 10000`;
       const wIcon = document.getElementById('weightAmpelIcon');
       const wRate = document.getElementById('weightAmpelRate');
 
+      let wLabelFinal = 'OFFEN';
+      let wMsgFinal = 'Mindestens 2–3 Wochen Gewichtsdaten nötig für die Trend-Bewertung.';
+
       if (weeklyGainGrams === null) {
         wCard.className = 'flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 transition-all duration-300';
         wPill.className = 'rounded-md bg-zinc-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400';
-        wPill.textContent = 'OFFEN';
+        wPill.textContent = wLabelFinal;
         wIcon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-lg';
         wIcon.textContent = '⚖️';
         wRate.textContent = '–';
-        wMsg.textContent = 'Mindestens 2–3 Wochen Gewichtsdaten nötig für die Trend-Bewertung.';
+        wMsg.textContent = wMsgFinal;
       } else {
         const roundedG = Math.round(weeklyGainGrams);
         wRate.textContent = `${roundedG >= 0 ? '+' : ''}${roundedG} g`;
@@ -2100,7 +1990,6 @@ Ziel Schritte: 10000`;
         let wText = '';
 
         if (isCut) {
-          // Diät-Logik
           if (roundedG <= -300 && roundedG >= -700) {
             wStyle = 'green';
             wLabel = 'OPTIMAL';
@@ -2121,7 +2010,6 @@ Ziel Schritte: 10000`;
             wText = `Sehr steiler Gewichtsverlust (${roundedG} g/Wo. über ${weeksSpan} Wo.) – Risiko für Muskelabbau!`;
           }
         } else {
-          // Aufbau-Logik
           if (roundedG >= 100 && roundedG <= 250) {
             wStyle = 'green';
             wLabel = 'OPTIMAL';
@@ -2142,6 +2030,9 @@ Ziel Schritte: 10000`;
             wText = `Deutlich zu steiler Anstieg (+${roundedG} g/Wo. über ${weeksSpan} Wo.) – Risiko für unnötiges Fett.`;
           }
         }
+
+        wLabelFinal = wLabel;
+        wMsgFinal = wText;
 
         const wPalette = {
           green: { card: 'border-emerald-500/35 bg-emerald-500/5 glow-green', pill: 'bg-emerald-500/20 text-emerald-300', icon: 'bg-emerald-500/15 text-emerald-400', emoji: '🟢' },
@@ -2171,7 +2062,6 @@ Ziel Schritte: 10000`;
       const prevMin = prevDays >= 5 ? 15 : 12;
       const prevBelowMin = prevCheckin ? (prevCheckin.progressSets < prevMin) : false;
 
-      // Vorwochen-Trend berechnen
       let prevWeeklyGainGrams = null;
       if (checkins.length >= 5) {
         prevWeeklyGainGrams = ((checkins[checkins.length - 2].avgWeight - checkins[checkins.length - 5].avgWeight) / 3) * 1000;
@@ -2186,7 +2076,6 @@ Ziel Schritte: 10000`;
       let kText = `Keine Änderung nötig. Aktuell ${currentProgressSets}/${minCurrent} Progress Sets – Kalorien beibehalten.`;
 
       if (isCut) {
-        // Diät-Entscheidungslogik (±200 kcal)
         const cutTooSlow = weeklyGainGrams !== null && weeklyGainGrams > -150;
         const cutTooFast = weeklyGainGrams !== null && weeklyGainGrams < -900;
         const prevCutTooSlow = prevWeeklyGainGrams !== null && prevWeeklyGainGrams > -150;
@@ -2214,7 +2103,6 @@ Ziel Schritte: 10000`;
           kText = `2 Wochen unter Mindest-Progress in der Diät. Schlaf, Protein & Erholung prüfen (ggf. Diet Break/Deload).`;
         }
       } else {
-        // Aufbau-Entscheidungslogik (±200 kcal)
         const weightStagnates = weeklyGainGrams !== null && weeklyGainGrams < 100;
         const weightTooLow = weeklyGainGrams !== null && weeklyGainGrams < 40;
         const weightTooFast = weeklyGainGrams !== null && weeklyGainGrams > 350;
@@ -2252,6 +2140,8 @@ Ziel Schritte: 10000`;
         }
       }
 
+      const kMsgFinal = (kStyle !== 'green' && activityNote) ? (kText + activityNote) : kText;
+
       const kPalette = {
         green: { card: 'border-emerald-500/35 bg-emerald-500/5 glow-green', pill: 'bg-emerald-500/20 text-emerald-300', icon: 'bg-emerald-500/15 text-emerald-400', emoji: '🟢' },
         amber: { card: 'border-amber-500/35 bg-amber-500/5 glow-amber', pill: 'bg-amber-500/20 text-amber-300', icon: 'bg-amber-500/15 text-amber-400', emoji: '🟡' },
@@ -2263,7 +2153,13 @@ Ziel Schritte: 10000`;
       kPill.textContent = kLabel;
       kIcon.className = `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${kPalette.icon}`;
       kIcon.textContent = kPalette.emoji;
-      kMsg.textContent = (kStyle !== 'green' && activityNote) ? (kText + activityNote) : kText;
+      kMsg.textContent = kMsgFinal;
+
+      return {
+        weeklyGainGrams,
+        weightAmpel: { label: wLabelFinal, message: wMsgFinal },
+        kcalAmpel: { label: kLabel, message: kMsgFinal }
+      };
     }
 
     function updateHistoryCounters() {
@@ -2333,7 +2229,157 @@ Ziel Schritte: 10000`;
       });
     }
 
-    // --- Persistence ---
+    // --- KI-Coach (Live Context + Gemini API Chat) ---
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateCoachContextBadges() {
+      const container = document.getElementById('coachContextBadges');
+      if (!container) return;
+      const s = lastEvaluationSnapshot;
+      const modeLabel = appMode === 'cut' ? 'Diät' : 'Aufbau';
+      const weightTxt = s && s.avgWeight > 0 ? `${fmtDec(s.avgWeight, 2)} kg` : '–';
+      const stepsTxt = s && s.avgSteps > 0 ? fmtInt(s.avgSteps) : '–';
+      const kcalTxt = s && s.avgCalories > 0 ? `${fmtInt(s.avgCalories)} kcal` : '–';
+      const pSetsTxt = s ? `${s.progressSets}` : '–';
+
+      container.innerHTML = `
+        <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">Modus: ${modeLabel}</span>
+        <span class="rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-violet-300">Ø Gewicht: ${weightTxt}</span>
+        <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-cyan-300">Ø Schritte: ${stepsTxt}</span>
+        <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-amber-300">Kalorien: ${kcalTxt}</span>
+        <span class="rounded-full border border-zinc-700 bg-zinc-950 px-2.5 py-0.5 text-zinc-200">Progress Sets: ${pSetsTxt}</span>
+      `;
+    }
+
+    function buildCoachContextSummary() {
+      const s = lastEvaluationSnapshot;
+      if (!s) {
+        return `Aktueller Modus: ${appMode === 'cut' ? 'Diät' : 'Aufbau'}. Es wurden noch keine Check-in-Daten ausgewertet.`;
+      }
+
+      const workoutSummary = (s.workouts || []).slice(0, 6).map(w => {
+        const topEx = w.exercises.slice(0, 4).map(ex => `${ex.name}: ${ex.topWeight}kg×${ex.topReps}`).join(', ');
+        return `- ${w.name} (${w.totalSets} Sätze, ${fmtInt(w.totalVolume)} kg): ${topEx}`;
+      }).join('\n') || 'Keine Workouts erfasst.';
+
+      const gainTxt = s.weeklyGainGrams !== null && s.weeklyGainGrams !== undefined
+        ? `${s.weeklyGainGrams >= 0 ? '+' : ''}${Math.round(s.weeklyGainGrams)} g/Woche`
+        : 'Nicht genug Daten';
+
+      return [
+        `=== LIVE-DATEN AUS TOMSPROGRESS EDGE ===`,
+        `Modus: ${s.mode}`,
+        `Ø Gewicht: ${s.avgWeight > 0 ? fmtDec(s.avgWeight, 2) + ' kg' : '–'} | Trend: ${gainTxt}`,
+        `Ø Schritte/Tag: ${s.avgSteps > 0 ? fmtInt(s.avgSteps) : '–'} (Ziel: ${fmtInt(s.targetSteps)})`,
+        `Ø Kalorien/Tag: ${s.avgCalories > 0 ? fmtInt(s.avgCalories) + ' kcal' : '–'}`,
+        `Elektrolyte: Kalium ${s.avgK || '–'} mg | Natrium ${s.avgNa || '–'} mg`,
+        `Trainingstage: ${s.trainingDays} | Progress Sets: ${s.progressSets} (Soll: ≥${s.greenThreshold})`,
+        `Trainingsvolumen: ${fmtInt(s.totalVolume)} kg (${s.totalWorkoutSets} Sätze)`,
+        `Progress-Ampel: [${s.progressAmpel.label}] ${s.progressAmpel.message}`,
+        `Kalorien-Ampel: [${s.kcalAmpel.label}] ${s.kcalAmpel.message}`,
+        `Gewichts-Ampel: [${s.weightAmpel.label}] ${s.weightAmpel.message}`,
+        `Workouts dieser Woche:\n${workoutSummary}`,
+        `Gespeicherte Wochen in Historie: ${appHistory.weeklyCheckins.length}`
+      ].join('\n');
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chatMessages');
+      if (!container) return;
+
+      if (!chatHistory.length) {
+        container.innerHTML = `
+          <div class="flex gap-3">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-sm ring-1 ring-emerald-500/30">🤖</div>
+            <div class="max-w-[85%] rounded-2xl rounded-tl-sm border border-zinc-800 bg-zinc-950/90 px-4 py-3 text-xs leading-relaxed text-zinc-200 sm:text-sm">
+              Hi! Ich bin dein <strong>TomsProgress Edge KI-Coach</strong>. Ich sehe deine aktuellen Check-in-Daten, Ampeln, Kalorien, Schritte und Workouts live – frag mich einfach, was du wissen willst!
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = chatHistory.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 px-4 py-2.5 text-xs leading-relaxed text-white ring-1 ring-cyan-500/30 sm:text-sm">${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex gap-3">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-sm ring-1 ring-emerald-500/30">🤖</div>
+            <div class="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-sm border border-zinc-800 bg-zinc-950/90 px-4 py-3 text-xs leading-relaxed text-zinc-200 sm:text-sm">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendCoachMessage(userText) {
+      const text = (userText || '').trim();
+      if (!text) return;
+
+      const sendBtn = document.getElementById('chatSendBtn');
+      const inputEl = document.getElementById('chatInput');
+      sendBtn.disabled = true;
+      inputEl.value = '';
+
+      chatHistory.push({ role: 'user', text });
+      renderChatMessages();
+
+      // Show typing indicator
+      const container = document.getElementById('chatMessages');
+      const typingId = 'typing-' + Date.now();
+      container.insertAdjacentHTML('beforeend', `
+        <div id="${typingId}" class="flex gap-3">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-sm ring-1 ring-emerald-500/30">🤖</div>
+          <div class="rounded-2xl rounded-tl-sm border border-zinc-800 bg-zinc-950/90 px-4 py-3 text-xs text-zinc-400">Analysiere deine Daten...</div>
+        </div>
+      `);
+      container.scrollTop = container.scrollHeight;
+
+      const systemPrompt = `Du bist ein professioneller, direkter und motivierender Hypertrophie- & Ernährungs-Coach in der App "TomsProgress Edge". Antworte immer auf Deutsch, präzise, praxisnah und strukturiert. Du hast vollständigen Zugriff auf die aktuellen Live-Daten des Users und beziehst dich konkret auf seine Zahlen und Ampeln.`;
+      const contextBlock = buildCoachContextSummary();
+      const promptText = `${contextBlock}\n\nFrage des Users:\n${text}`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        document.getElementById(typingId)?.remove();
+        chatHistory.push({
+          role: 'model',
+          text: reply || 'Ich konnte gerade keine Antwort generieren. Bitte versuche es erneut.'
+        });
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        chatHistory.push({ role: 'model', text: 'Verbindungsfehler zur KI-API. Bitte prüfe deine Internetverbindung und versuche es erneut.' });
+      } finally {
+        sendBtn.disabled = false;
+        saveToStorage();
+        renderChatMessages();
+      }
+    }
+
+    // --- Persistence & Backup ---
     function exportBackup() {
       const payload = {
         app: 'TomsProgress Edge',
@@ -2348,10 +2394,11 @@ Ziel Schritte: 10000`;
         cardioTorsoLevel: cardioTorsoLevelInput.value,
         cardioLimbsMin: cardioLimbsMinInput.value,
         cardioLimbsLevel: cardioLimbsLevelInput.value,
-        appHistory
+        appMode,
+        appHistory,
+        chatHistory
       };
 
-      // Build human-readable chronological plain-text report
       const lines = [];
       lines.push('==================================================');
       lines.push('TOMSPROGRESS EDGE - VOLLSTAENDIGES BACKUP (CHRONIK)');
@@ -2393,7 +2440,6 @@ Ziel Schritte: 10000`;
         lines.push('');
       }
 
-      // Embedded machine-readable restore block for 100% lossless import
       lines.push('===TOMSPROGRESS_DATA_START===');
       lines.push(JSON.stringify(payload));
       lines.push('===TOMSPROGRESS_DATA_END===');
@@ -2419,7 +2465,6 @@ Ziel Schritte: 10000`;
           const content = String(reader.result || '');
           let jsonText = content;
 
-          // Extract embedded JSON block if importing a .txt chronological backup
           const markerStart = '===TOMSPROGRESS_DATA_START===';
           const markerEnd = '===TOMSPROGRESS_DATA_END===';
           if (content.includes(markerStart) && content.includes(markerEnd)) {
@@ -2439,10 +2484,14 @@ Ziel Schritte: 10000`;
           if (data.cardioTorsoLevel !== undefined) cardioTorsoLevelInput.value = data.cardioTorsoLevel;
           if (data.cardioLimbsMin !== undefined) cardioLimbsMinInput.value = data.cardioLimbsMin;
           if (data.cardioLimbsLevel !== undefined) cardioLimbsLevelInput.value = data.cardioLimbsLevel;
+          if (data.appMode === 'cut' || data.appMode === 'bulk') appMode = data.appMode;
           if (data.appHistory) appHistory = data.appHistory;
+          if (Array.isArray(data.chatHistory)) chatHistory = data.chatHistory;
+          updateModeUI();
           saveToStorage();
           runEvaluation(false, false);
           renderProgressAnalyzer();
+          renderChatMessages();
           showToast('Backup erfolgreich komplett wiederhergestellt!', 'emerald');
         } catch (err) {
           showToast('Fehler: Datei konnte nicht gelesen werden.', 'rose');
@@ -2465,7 +2514,8 @@ Ziel Schritte: 10000`;
         cardioLimbsMin: cardioLimbsMinInput.value,
         cardioLimbsLevel: cardioLimbsLevelInput.value,
         appMode,
-        appHistory
+        appHistory,
+        chatHistory
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     }
@@ -2485,6 +2535,7 @@ Ziel Schritte: 10000`;
           if (saved.cardioLimbsLevel !== undefined) cardioLimbsLevelInput.value = saved.cardioLimbsLevel;
           if (saved.appMode === 'cut' || saved.appMode === 'bulk') appMode = saved.appMode;
           if (saved.appHistory) appHistory = saved.appHistory;
+          if (Array.isArray(saved.chatHistory)) chatHistory = saved.chatHistory;
           return !!saved.rawText;
         }
       } catch (e) {
@@ -2494,6 +2545,16 @@ Ziel Schritte: 10000`;
     }
 
     // --- Event Listeners ---
+    document.getElementById('openSidebarBtn').addEventListener('click', openSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+    });
+
     document.getElementById('modeBulkBtn').addEventListener('click', () => setAppMode('bulk'));
     document.getElementById('modeCutBtn').addEventListener('click', () => setAppMode('cut'));
     ['progressDemoBtn', 'loadSampleBtn', 'setupDemoBtn'].forEach(id => {
@@ -2521,14 +2582,38 @@ Ziel Schritte: 10000`;
     document.getElementById('clearDataBtn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
       appHistory = { weeklyCheckins: [], exerciseLogs: {} };
+      chatHistory = [];
+      lastEvaluationSnapshot = null;
       rawInput.value = '';
       runEvaluation(false, false);
       renderProgressAnalyzer();
+      renderChatMessages();
       showToast('Alle lokalen Daten wurden gelöscht.', 'rose');
     });
 
     document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
     document.getElementById('importBackupInput').addEventListener('change', importBackup);
+
+    // Chat listeners
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendCoachMessage(document.getElementById('chatInput').value);
+    });
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendCoachMessage(e.target.value);
+      }
+    });
+    document.querySelectorAll('.quick-prompt-btn').forEach(btn => {
+      btn.addEventListener('click', () => sendCoachMessage(btn.dataset.quickPrompt));
+    });
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      chatHistory = [];
+      saveToStorage();
+      renderChatMessages();
+      showToast('Chat-Verlauf geleert.', 'cyan');
+    });
 
     ignoreFirstStep.addEventListener('change', () => runEvaluation(false, false));
     targetStepsInput.addEventListener('input', () => runEvaluation(false, false));
@@ -2537,6 +2622,7 @@ Ziel Schritte: 10000`;
     [cardioTorsoMinInput, cardioTorsoLevelInput, cardioLimbsMinInput, cardioLimbsLevelInput].forEach(el => {
       el.addEventListener('input', saveToStorage);
     });
+
     document.querySelectorAll('.tf-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         selectedWeeks = parseInt(chip.dataset.weeks, 10);
@@ -2550,7 +2636,6 @@ Ziel Schritte: 10000`;
       });
     });
 
-    // Status filter cards
     document.querySelectorAll('.status-filter-card').forEach(card => {
       card.addEventListener('click', () => {
         const filter = card.dataset.statusFilter;
@@ -2566,7 +2651,6 @@ Ziel Schritte: 10000`;
 
     document.getElementById('exerciseSearch').addEventListener('input', renderProgressAnalyzer);
 
-    // Weight History Tab timeframe chips & overlay toggles
     document.querySelectorAll('.w-tf-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         selectedWeightWeeks = parseInt(chip.dataset.weightWeeks, 10);
@@ -2579,878 +2663,12 @@ Ziel Schritte: 10000`;
         renderWeightHistoryTab();
       });
     });
+
     document.getElementById('toggleWeightLine').addEventListener('change', renderWeightHistoryTab);
     document.getElementById('toggleWeightKcal').addEventListener('change', renderWeightHistoryTab);
     document.getElementById('toggleWeightSteps').addEventListener('change', renderWeightHistoryTab);
 
-    // --- Kalorien- & Nährwert-Tracker (Yazio-Style) ---
-    const NUT_STORAGE_KEY = 'tomsprogress_nutrition_v1';
-    const MEAL_DEFS = [
-      { id: 'breakfast', name: 'Frühstück', emoji: '☕', share: 0.30 },
-      { id: 'lunch', name: 'Mittagessen', emoji: '🍝', share: 0.40 },
-      { id: 'dinner', name: 'Abendessen', emoji: '🥗', share: 0.25 },
-      { id: 'snacks', name: 'Snacks', emoji: '🍎', share: 0.05 }
-    ];
-
-    const DEFAULT_FOODS = [
-      // Aus deinen Screenshots
-      { id: 'f1', name: 'Proteinmilch', brand: 'Schwarzwaldmilch', amount: 250, unit: 'mL', kcal: 135, p: 17.5, c: 12.0, f: 1.8, fiber: 0, sugar: 12.0, salt: 0.25, na: 100, k: 380 },
-      { id: 'f2', name: 'Apfel (mit Schale), frisch', brand: 'Obst', amount: 180, unit: 'g', kcal: 117, p: 0.5, c: 25.0, f: 0.4, fiber: 4.3, sugar: 18.7, salt: 0, na: 2, k: 195 },
-      { id: 'f3', name: 'Haferflocken', brand: 'Vollkorn', amount: 170, unit: 'g', kcal: 634, p: 23.0, c: 99.8, f: 11.9, fiber: 17.0, sugar: 1.7, salt: 0.02, na: 8, k: 680 },
-      { id: 'f4', name: 'Kiwi, frisch', brand: 'Obst', amount: 85, unit: 'g', kcal: 53, p: 1.0, c: 10.5, f: 0.4, fiber: 2.5, sugar: 7.6, salt: 0.01, na: 3, k: 265 },
-      { id: 'f5', name: 'High Protein Schokodrink', brand: 'Milbona (Lidl)', amount: 330, unit: 'mL', kcal: 221, p: 35.0, c: 16.5, f: 1.3, fiber: 1.0, sugar: 15.8, salt: 0.45, na: 180, k: 500 },
-      { id: 'f6', name: 'Beeren Mischung', brand: 'Ja! (Rewe)', amount: 100, unit: 'g', kcal: 49, p: 1.0, c: 8.5, f: 0.5, fiber: 4.0, sugar: 6.2, salt: 0.01, na: 2, k: 170 },
-      { id: 'f7', name: 'Laugenbrezel', brand: 'REWE Beste Wahl', amount: 94, unit: 'g', kcal: 200, p: 6.5, c: 39.0, f: 1.6, fiber: 2.0, sugar: 1.5, salt: 2.1, na: 825, k: 110 },
-      { id: 'f8', name: 'Weizen Vollkorn Sandwich', brand: 'Ja! (Rewe), 3 Scheiben', amount: 114, unit: 'g', kcal: 274, p: 10.5, c: 46.0, f: 4.3, fiber: 7.4, sugar: 3.8, salt: 1.25, na: 490, k: 260 },
-      { id: 'f29', name: 'Mozarella Light', brand: 'Ja! (Rewe)', amount: 125, unit: 'g', kcal: 199, p: 24.4, c: 1.0, f: 10.6, fiber: 0, sugar: 1.0, salt: 0.75, na: 295, k: 95 },
-      { id: 'f30', name: 'Jasmin Reis, gekocht', brand: 'Beilage', amount: 125, unit: 'g', kcal: 209, p: 3.8, c: 45.6, f: 0.5, fiber: 0.6, sugar: 0.1, salt: 0.01, na: 4, k: 45 },
-      { id: 'f31', name: 'Banane (ohne Schale), frisch', brand: 'Obst', amount: 100, unit: 'g', kcal: 93, p: 1.2, c: 20.0, f: 0.2, fiber: 2.6, sugar: 12.2, salt: 0, na: 1, k: 358 },
-      { id: 'f32', name: 'Pizza Salami Jalapeño Ofenfrische', brand: 'Tiefkühlpizza', amount: 100, unit: 'g', kcal: 268, p: 10.2, c: 29.0, f: 12.0, fiber: 2.0, sugar: 3.2, salt: 1.5, na: 590, k: 180 },
-      // Klassiker für Aufbau & Diät
-      { id: 'f9', name: 'Hähnchenbrustfilet', brand: 'Geflügel (roh)', amount: 200, unit: 'g', kcal: 220, p: 46.0, c: 0, f: 3.2, fiber: 0, sugar: 0, salt: 0.25, na: 100, k: 520 },
-      { id: 'f10', name: 'Jasminreis / Basmatireis', brand: 'trocken', amount: 100, unit: 'g', kcal: 350, p: 7.5, c: 77.0, f: 0.8, fiber: 1.4, sugar: 0.2, salt: 0.01, na: 4, k: 115 },
-      { id: 'f11', name: 'Kartoffeln', brand: 'roh', amount: 300, unit: 'g', kcal: 210, p: 6.0, c: 45.0, f: 0.3, fiber: 6.6, sugar: 2.4, salt: 0.03, na: 12, k: 1260 },
-      { id: 'f12', name: 'Skyr Natur', brand: 'Milchprodukt', amount: 250, unit: 'g', kcal: 165, p: 27.5, c: 10.0, f: 0.5, fiber: 0, sugar: 10.0, salt: 0.25, na: 100, k: 375 },
-      { id: 'f13', name: 'Magerquark', brand: 'Milchprodukt', amount: 250, unit: 'g', kcal: 170, p: 30.0, c: 10.0, f: 0.8, fiber: 0, sugar: 10.0, salt: 0.25, na: 100, k: 240 },
-      { id: 'f14', name: 'Whey Protein Isolat', brand: 'Pulver', amount: 30, unit: 'g', kcal: 112, p: 25.5, c: 1.2, f: 0.4, fiber: 0, sugar: 0.8, salt: 0.15, na: 60, k: 160 },
-      { id: 'f15', name: 'Eier (Größe M)', brand: '2 Stück', amount: 110, unit: 'g', kcal: 155, p: 13.8, c: 0.8, f: 10.6, fiber: 0, sugar: 0.8, salt: 0.35, na: 138, k: 150 },
-      { id: 'f16', name: 'Banane', brand: 'Obst', amount: 120, unit: 'g', kcal: 107, p: 1.3, c: 25.2, f: 0.4, fiber: 3.1, sugar: 14.4, salt: 0, na: 1, k: 430 },
-      { id: 'f17', name: 'Rinderhackfleisch 5% Fett', brand: 'Fleisch (roh)', amount: 200, unit: 'g', kcal: 270, p: 42.0, c: 0, f: 10.0, fiber: 0, sugar: 0, salt: 0.3, na: 120, k: 660 },
-      { id: 'f18', name: 'Lachsfilet', brand: 'Fisch (roh)', amount: 150, unit: 'g', kcal: 312, p: 30.0, c: 0, f: 20.4, fiber: 0, sugar: 0, salt: 0.18, na: 70, k: 540 },
-      { id: 'f19', name: 'Thunfisch im eigenen Saft', brand: 'Dose abgetropft', amount: 150, unit: 'g', kcal: 165, p: 38.0, c: 0, f: 1.2, fiber: 0, sugar: 0, salt: 1.5, na: 590, k: 380 },
-      { id: 'f20', name: 'Nudeln / Pasta', brand: 'trocken', amount: 100, unit: 'g', kcal: 356, p: 12.5, c: 71.0, f: 1.5, fiber: 3.2, sugar: 3.0, salt: 0.01, na: 5, k: 180 },
-      { id: 'f21', name: 'Olivenöl Extra Vergine', brand: 'Fett', amount: 10, unit: 'g', kcal: 88, p: 0, c: 0, f: 10.0, fiber: 0, sugar: 0, salt: 0, na: 0, k: 0 },
-      { id: 'f22', name: 'Erdnussbutter', brand: '100% Erdnüsse', amount: 20, unit: 'g', kcal: 118, p: 5.2, c: 3.0, f: 9.8, fiber: 1.7, sugar: 1.0, salt: 0.01, na: 4, k: 135 },
-      { id: 'f23', name: 'Avocado', brand: 'Gemüse/Frucht', amount: 100, unit: 'g', kcal: 160, p: 2.0, c: 8.5, f: 14.7, fiber: 6.7, sugar: 0.7, salt: 0.02, na: 7, k: 485 },
-      { id: 'f24', name: 'Brokkoli', brand: 'Gemüse', amount: 200, unit: 'g', kcal: 68, p: 5.6, c: 8.0, f: 0.8, fiber: 5.2, sugar: 3.4, salt: 0.1, na: 40, k: 630 },
-      { id: 'f25', name: 'Reiswaffeln', brand: 'Snack', amount: 30, unit: 'g', kcal: 116, p: 2.4, c: 24.5, f: 0.8, fiber: 1.0, sugar: 0.3, salt: 0.25, na: 100, k: 85 },
-      { id: 'f26', name: 'Honig', brand: 'Aufstrich / Pre-Workout', amount: 20, unit: 'g', kcal: 61, p: 0.1, c: 16.4, f: 0, fiber: 0, sugar: 16.2, salt: 0, na: 1, k: 10 },
-      { id: 'f27', name: 'Griechischer Joghurt 0%', brand: 'Milchprodukt', amount: 200, unit: 'g', kcal: 118, p: 20.0, c: 7.2, f: 0.4, fiber: 0, sugar: 7.2, salt: 0.2, na: 78, k: 280 },
-      { id: 'f28', name: 'Hüttenkäse light', brand: 'Milchprodukt', amount: 200, unit: 'g', kcal: 144, p: 25.0, c: 5.4, f: 2.2, fiber: 0, sugar: 5.4, salt: 1.6, na: 630, k: 210 }
-    ];
-
-    // Kompakte Großdatenbank (auf 100g / 100mL): [Name, Kategorie, kcal, P, C, F, Einheit]
-    const BULK_FOOD_DB = [
-      // 1. Obst
-      ['Äpfel','Obst',52,0.3,14,0.2],['Birnen','Obst',57,0.4,15,0.1],['Bananen','Obst',89,1.1,23,0.3],['Erdbeeren','Obst',32,0.7,7.7,0.3],
-      ['Himbeeren','Obst',52,1.2,12,0.7],['Brombeeren','Obst',43,1.4,10,0.5],['Heidelbeeren','Obst',57,0.7,14,0.3],['Johannisbeeren','Obst',56,1.4,14,0.2],
-      ['Stachelbeeren','Obst',44,0.9,10,0.6],['Preiselbeeren','Obst',46,0.4,12,0.1],['Cranberrys','Obst',46,0.4,12,0.1],['Kirschen','Obst',63,1.1,16,0.2],
-      ['Sauerkirschen','Obst',50,1,12,0.3],['Pfirsiche','Obst',39,0.9,10,0.3],['Nektarinen','Obst',44,1.1,11,0.3],['Aprikosen','Obst',48,1.4,11,0.4],
-      ['Pflaumen','Obst',46,0.7,11,0.3],['Zwetschgen','Obst',46,0.7,11,0.3],['Mirabellen','Obst',60,0.7,14,0.2],['Renekloden','Obst',58,0.8,14,0.2],
-      ['Trauben','Obst',69,0.7,18,0.2],['Wassermelonen','Obst',30,0.6,7.6,0.2],['Honigmelonen','Obst',36,0.5,9,0.1],['Cantaloupe-Melonen','Obst',34,0.8,8.2,0.2],
-      ['Galiamelonen','Obst',28,0.7,6.5,0.1],['Orangen','Obst',47,0.9,12,0.1],['Blutorangen','Obst',45,0.9,11,0.2],['Mandarinen','Obst',53,0.8,13,0.3],
-      ['Clementinen','Obst',47,0.9,12,0.2],['Zitronen','Obst',29,1.1,9.3,0.3],['Limetten','Obst',30,0.7,11,0.2],['Grapefruits','Obst',42,0.8,11,0.1],
-      ['Pomelos','Obst',38,0.8,9.6,0],['Mangos','Obst',60,0.8,15,0.4],['Papayas','Obst',43,0.5,11,0.3],['Ananas','Obst',50,0.5,13,0.1],
-      ['Kiwis','Obst',61,1.1,15,0.5],['Kiwibeeren','Obst',52,1.2,13,0.5],['Granatäpfel','Obst',83,1.7,19,1.2],['Feigen','Obst',74,0.8,19,0.3],
-      ['Datteln','Obst',277,1.8,75,0.2],['Kokosnüsse','Obst',354,3.3,15,33],['Avocados','Obst',160,2,8.5,15],['Guaven','Obst',68,2.6,14,1],
-      ['Maracujas','Obst',97,2.2,23,0.7],['Passionsfrüchte','Obst',97,2.2,23,0.7],['Litschis','Obst',66,0.8,17,0.4],['Rambutan','Obst',82,0.7,21,0.2],
-      ['Longan','Obst',60,1.3,15,0.1],['Jackfrucht','Obst',95,1.7,23,0.6],['Durian','Obst',147,1.5,27,5.3],['Sternfrucht','Obst',31,1,6.7,0.3],
-      ['Drachenfrucht','Obst',50,1.1,11,0.4],['Kaki','Obst',70,0.6,19,0.2],['Physalis','Obst',53,1.9,11,0.7],['Kumquats','Obst',71,1.9,16,0.9],
-      ['Quitten','Obst',57,0.4,15,0.1],['Maulbeeren','Obst',43,1.4,9.8,0.4],['Acerolakirschen','Obst',32,0.4,7.7,0.3],['Cherimoya','Obst',75,1.6,18,0.7],
-      ['Sapodilla','Obst',83,0.4,20,1.1],['Tamarillo','Obst',31,2,3.8,0.4],['Mangostan','Obst',73,0.4,18,0.6],['Brotfrucht','Obst',103,1.1,27,0.2],
-      ['Jujube','Obst',79,1.2,20,0.2],['Kakadu-Pflaume','Obst',59,0.8,14,0.2],
-      // 2. Gemüse
-      ['Karotten','Gemüse',41,0.9,10,0.2],['Kartoffeln','Gemüse',77,2,17,0.1],['Süßkartoffeln','Gemüse',86,1.6,20,0.1],['Rote Bete','Gemüse',43,1.6,10,0.2],
-      ['Gelbe Bete','Gemüse',43,1.6,10,0.2],['Radieschen','Gemüse',16,0.7,3.4,0.1],['Rettich','Gemüse',16,0.7,3.4,0.1],['Schwarzer Rettich','Gemüse',20,1,3.9,0.1],
-      ['Pastinaken','Gemüse',75,1.2,18,0.3],['Petersilienwurzeln','Gemüse',54,2.8,9,0.5],['Sellerie','Gemüse',16,0.7,3,0.2],['Knollensellerie','Gemüse',42,1.5,9.2,0.3],
-      ['Stangensellerie','Gemüse',14,0.7,3,0.2],['Steckrüben','Gemüse',37,0.9,8.6,0.1],['Kohlrabi','Gemüse',27,1.7,6.2,0.1],['Fenchel','Gemüse',31,1.2,7.3,0.2],
-      ['Kürbis','Gemüse',26,1,6.5,0.1],['Hokkaido','Gemüse',67,1.7,14,0.5],['Butternut-Kürbis','Gemüse',45,1,12,0.1],['Zucchini','Gemüse',17,1.2,3.1,0.3],
-      ['Auberginen','Gemüse',25,1,6,0.2],['Gurken','Gemüse',15,0.7,3.6,0.1],['Tomaten','Gemüse',18,0.9,3.9,0.2],['Paprika','Gemüse',31,1,6,0.3],
-      ['Chili','Gemüse',40,1.9,8.8,0.4],['Peperoni','Gemüse',26,1,5,0.2],['Brokkoli','Gemüse',34,2.8,7,0.4],['Blumenkohl','Gemüse',25,1.9,5,0.3],
-      ['Romanesco','Gemüse',25,2.5,4,0.3],['Rosenkohl','Gemüse',43,3.4,9,0.3],['Weißkohl','Gemüse',25,1.3,5.8,0.1],['Rotkohl','Gemüse',31,1.4,7.4,0.2],
-      ['Spitzkohl','Gemüse',25,1.3,5.2,0.2],['Wirsing','Gemüse',27,2,6.1,0.1],['Grünkohl','Gemüse',49,4.3,9,0.9],['Chinakohl','Gemüse',13,1.5,2.2,0.2],
-      ['Pak Choi','Gemüse',13,1.5,2.2,0.2],['Mangold','Gemüse',19,1.8,3.7,0.2],['Spinat','Gemüse',23,2.9,3.6,0.4],['Feldsalat','Gemüse',21,2,3.6,0.4],
-      ['Kopfsalat','Gemüse',14,1.2,2.2,0.2],['Eisbergsalat','Gemüse',14,0.9,3,0.1],['Rucola','Gemüse',25,2.6,3.7,0.7],['Endivie','Gemüse',17,1.3,3.4,0.2],
-      ['Chicorée','Gemüse',17,0.9,4,0.1],['Radicchio','Gemüse',23,1.4,4.5,0.3],['Artischocken','Gemüse',47,3.3,11,0.2],['Spargel','Gemüse',20,2.2,3.9,0.1],
-      ['Lauch','Gemüse',61,1.5,14,0.3],['Frühlingszwiebeln','Gemüse',32,1.8,7.3,0.2],['Zwiebeln','Gemüse',40,1.1,9.3,0.1],['Rote Zwiebeln','Gemüse',40,1.1,9.3,0.1],
-      ['Schalotten','Gemüse',72,2.5,17,0.1],['Knoblauch','Gemüse',149,6.4,33,0.5],['Ingwer','Gemüse',80,1.8,18,0.8],['Kurkuma','Gemüse',312,9.7,67,3.3],
-      ['Meerrettich','Gemüse',48,1.2,11,0.7],['Topinambur','Gemüse',73,2,17,0.1],['Okra','Gemüse',33,1.9,7.5,0.2],['Bambussprossen','Gemüse',27,2.6,5.2,0.3],
-      ['Mungobohnensprossen','Gemüse',30,3,5.9,0.2],['Zuckermais','Gemüse',86,3.3,19,1.4],['Erbsen','Gemüse',81,5.4,14,0.4],['Zuckerschoten','Gemüse',42,2.8,7.6,0.2],
-      ['Bohnen','Gemüse',31,1.8,7,0.1],['Grüne Bohnen','Gemüse',31,1.8,7,0.1],
-      // 3. Fleisch
-      ['Rindfleisch','Fleisch',170,21,0,9.5],['Schweinefleisch','Fleisch',195,20,0,12],['Hähnchen','Fleisch',120,23,0,2.6],['Pute','Fleisch',115,24,0,1.5],
-      ['Ente','Fleisch',220,19,0,16],['Gans','Fleisch',305,16,0,27],['Kalbfleisch','Fleisch',130,21,0,4.5],['Lammfleisch','Fleisch',206,19,0,14],
-      ['Hammelfleisch','Fleisch',235,18,0,18],['Ziegenfleisch','Fleisch',143,27,0,3],['Pferdefleisch','Fleisch',133,21,0,4.6],['Kaninchen','Fleisch',136,21,0,5.5],
-      ['Wildschwein','Fleisch',122,22,0,3.3],['Reh','Fleisch',113,22,0,2.4],['Hirsch','Fleisch',120,23,0,2.4],['Elch','Fleisch',102,22,0,0.7],
-      ['Bison','Fleisch',143,28,0,2.4],['Büffel','Fleisch',131,26,0,2],['Strauß','Fleisch',125,22,0,3],['Wachtel','Fleisch',134,22,0,4.5],
-      ['Fasan','Fleisch',133,24,0,3.6],['Taube','Fleisch',142,18,0,7.5],['Perlhuhn','Fleisch',110,21,0,2.5],
-      // 4. Fisch & 5. Meeresfrüchte
-      ['Lachs','Fisch',208,20,0,13],['Forelle','Fisch',141,20,0,6.2],['Thunfisch','Fisch',132,28,0,1.3],['Kabeljau','Fisch',82,18,0,0.7],
-      ['Seelachs','Fisch',81,18,0,0.9],['Alaska-Seelachs','Fisch',79,17,0,0.8],['Rotbarsch','Fisch',109,19,0,3.6],['Dorade','Fisch',144,20,0,6.7],
-      ['Wolfsbarsch','Fisch',97,18,0,2],['Heilbutt','Fisch',111,21,0,2.3],['Scholle','Fisch',91,18,0,1.5],['Seezunge','Fisch',86,18,0,1.2],
-      ['Steinbutt','Fisch',95,16,0,3],['Hering','Fisch',203,18,0,14],['Sardine','Fisch',208,25,0,11],['Sardelle','Fisch',131,20,0,4.8],
-      ['Makrele','Fisch',205,19,0,14],['Aal','Fisch',236,18,0,17],['Karpfen','Fisch',127,18,0,5.6],['Zander','Fisch',84,19,0,0.8],
-      ['Hecht','Fisch',88,19,0,0.7],['Wels','Fisch',119,17,0,5.5],['Pangasius','Fisch',89,15,0,2.5],['Tilapia','Fisch',96,20,0,1.7],
-      ['Schwertfisch','Fisch',144,20,0,6.7],['Seeteufel','Fisch',76,14,0,1.5],['Goldbrasse','Fisch',144,20,0,6.7],['Barramundi','Fisch',105,20,0,2.2],
-      ['Flunder','Fisch',86,17,0,1.4],
-      ['Garnelen','Meeresfrüchte',85,20,0,0.5],['Krabben','Meeresfrüchte',87,18,0,1],['Hummer','Meeresfrüchte',89,19,0,0.9],['Langusten','Meeresfrüchte',112,21,0,1.5],
-      ['Flusskrebse','Meeresfrüchte',77,16,0,1],['Königskrabben','Meeresfrüchte',84,18,0,0.6],['Miesmuscheln','Meeresfrüchte',86,12,3.7,2.2],['Jakobsmuscheln','Meeresfrüchte',88,17,3.2,0.8],
-      ['Austern','Meeresfrüchte',68,7,3.9,2.5],['Venusmuscheln','Meeresfrüchte',74,13,2.6,1],['Tintenfisch','Meeresfrüchte',92,16,3.1,1.4],['Oktopus','Meeresfrüchte',82,15,2.2,1],
-      ['Sepia','Meeresfrüchte',79,16,0.8,0.7],['Schnecken','Meeresfrüchte',90,16,2,1.4],['Seeigel','Meeresfrüchte',120,13,4,4],['Seegurken','Meeresfrüchte',56,13,0,0.4],
-      // 6. Milchprodukte & Käse
-      ['Vollmilch','Milchprodukte',64,3.3,4.8,3.5,'mL'],['Fettarme Milch','Milchprodukte',47,3.4,4.9,1.5,'mL'],['Magermilch','Milchprodukte',35,3.5,5,0.1,'mL'],
-      ['Rohmilch','Milchprodukte',66,3.3,4.7,3.8,'mL'],['Ziegenmilch','Milchprodukte',69,3.6,4.5,4.1,'mL'],['Schafsmilch','Milchprodukte',108,5.4,5.1,7,'mL'],
-      ['Buttermilch','Milchprodukte',36,3.5,4,0.5,'mL'],['Kefir','Milchprodukte',54,3.3,4.5,2.5,'mL'],['Joghurt','Milchprodukte',61,3.5,4.7,3.3],
-      ['Griechischer Joghurt','Milchprodukte',133,6.4,3.8,10],['Naturjoghurt','Milchprodukte',61,3.5,4.7,3.3],['Fruchtjoghurt','Milchprodukte',95,3.2,14,2.8],
-      ['Skyr','Milchprodukte',66,11,4,0.2],['Quark','Milchprodukte',99,11,3.6,4.4],['Magerquark','Milchprodukte',68,12,4,0.3],['Sahnequark','Milchprodukte',145,9.5,3.5,10],
-      ['Schmand','Milchprodukte',240,2.5,3.2,24],['Saure Sahne','Milchprodukte',115,3,3.5,10],['Crème fraîche','Milchprodukte',292,2.4,2.6,30],
-      ['Schlagsahne','Milchprodukte',292,2.5,3.2,30,'mL'],['Kochsahne','Milchprodukte',160,2.8,3.8,15,'mL'],['Kaffeesahne','Milchprodukte',120,3.1,4,10,'mL'],
-      ['Butter','Milchprodukte',741,0.7,0.6,82],['Butterschmalz','Milchprodukte',898,0,0,99.8],['Molke','Milchprodukte',24,0.8,4.7,0.2,'mL'],['Kondensmilch','Milchprodukte',321,7.9,54,8.7],
-      ['Frischkäse','Käse',250,5.5,3,24],['Mascarpone','Käse',429,4.8,3,44],['Ricotta','Käse',174,11,3,13],['Mozzarella','Käse',254,22,2.2,18],
-      ['Büffelmozzarella','Käse',288,16,1,24],['Burrata','Käse',260,15,2,21],['Stracciatella','Käse',280,14,2.5,24],['Fior di Latte','Käse',255,18,1,20],
-      ['Scamorza','Käse',334,25,1,25],['Provolone','Käse',351,25,2.1,27],['Caciocavallo','Käse',370,28,1,28],
-      ['Parmesan','Käse',402,35,0,29],['Grana Padano','Käse',398,33,0,29],['Pecorino Romano','Käse',387,32,0,29],['Manchego','Käse',420,25,0.5,35],
-      ['Comté','Käse',417,27,0,34],['Gruyère','Käse',413,29,0.4,32],['Appenzeller','Käse',400,25,0,33],['Bergkäse','Käse',405,29,0,32],
-      ['Emmentaler','Käse',380,29,0,29],['Sbrinz','Käse',430,30,0,34],['Cheddar','Käse',403,25,1.3,33],['Mimolette','Käse',345,25,0,27],
-      ['Asiago','Käse',392,32,0,29],['Piave','Käse',390,26,0,32],['Montasio','Käse',380,25,0,30],
-      ['Gouda','Käse',356,25,0,27],['Butterkäse','Käse',340,21,0,28],['Edamer','Käse',313,25,0,24],['Tilsiter','Käse',340,26,0,26],
-      ['Maasdamer','Käse',344,25,0,27],['Leerdammer','Käse',350,27,0,27],['Havarti','Käse',365,20,0,32],['Esrom','Käse',330,22,0,27],
-      ['Saint-Paulin','Käse',300,22,0,24],['Raclettekäse','Käse',357,25,0,28],['Brie','Käse',334,21,0.5,28],['Camembert','Käse',300,20,0.5,24],
-      ['Romadur','Käse',295,21,0.5,23],['Limburger','Käse',327,20,0.5,27],['Münsterkäse','Käse',334,22,0.5,27],['Taleggio','Käse',315,19,0.5,26],
-      ['Reblochon','Käse',320,21,0.5,26],['Ofenkäse','Käse',325,18,0.5,28],['Gorgonzola','Käse',353,21,0,30],['Roquefort','Käse',369,22,0,31],
-      ['Stilton','Käse',410,24,0.1,35],['Bavaria Blu','Käse',390,17,0.5,35],['Danablu','Käse',353,21,0,30],
-      ['Kräuterfrischkäse','Käse',245,6,3.5,23],['Doppelrahmfrischkäse','Käse',265,5.5,3,26],['Hüttenkäse','Käse',98,11,3.4,4.3],
-      ['Feta','Käse',264,14,4.1,21],['Halloumi','Käse',321,21,2.2,25],['Ziegenkäse','Käse',280,18,1,22],['Schafskäse','Käse',264,14,4,21],
-      ['Ziegenfrischkäse','Käse',220,14,2,17],['Chèvre','Käse',270,18,1,21],
-      // 7. Wurst & Schinken
-      ['Fleischwurst','Wurst',285,12,0.5,26],['Lyoner','Wurst',270,13,0.5,24],['Mortadella','Wurst',311,16,3,25],['Bierschinken','Wurst',175,16,1,12],
-      ['Jagdwurst','Wurst',235,14,0.5,19],['Schinkenwurst','Wurst',210,15,0.5,16],['Gelbwurst','Wurst',260,13,0.5,23],['Weißwurst','Wurst',275,12,0.5,25],
-      ['Bockwurst','Wurst',295,12,0.5,27],['Wiener Würstchen','Wurst',285,12,0.5,26],['Frankfurter Würstchen','Wurst',290,12,0.5,27],
-      ['Geflügelwurst','Wurst',195,14,1,15],['Knackwurst','Wurst',290,12,0.5,26],['Salami','Wurst',370,22,1,31],['Cervelatwurst','Wurst',395,19,1,35],
-      ['Mettwurst','Wurst',340,17,1,30],['Teewurst','Wurst',380,14,0.5,36],['Landjäger','Wurst',435,24,1,37],['Pfefferbeißer','Wurst',390,23,1,32],
-      ['Cabanossi','Wurst',375,20,1,32],['Chorizo','Wurst',455,24,2,38],['Rindersalami','Wurst',320,25,1,24],['Geflügelsalami','Wurst',210,20,1,14],
-      ['Leberwurst','Wurst',320,13,1,29],['Blutwurst','Wurst',310,14,1,28],['Kochschinken','Wurst',115,20,1,3],['Rohschinken','Wurst',240,26,0.5,14],
-      ['Parmaschinken','Wurst',245,27,0.5,15],['Serranoschinken','Wurst',240,29,0.5,13],['Schwarzwälder Schinken','Wurst',245,25,0.5,15],
-      ['Lachsschinken','Wurst',145,24,0.5,5],['Putenschinken','Wurst',105,21,1,2],['Prosciutto','Wurst',245,27,0.5,15],['Bacon','Wurst',360,18,1,32],
-      ['Pancetta','Wurst',420,16,0.5,39],['Bresaola','Wurst',151,32,0,2.6],['Bratwurst','Wurst',295,13,0.5,27],['Nürnberger Rostbratwurst','Wurst',310,14,0.5,28],
-      ['Thüringer Rostbratwurst','Wurst',290,14,0.5,26],['Currywurst','Wurst',245,10,10,18],['Krakauer','Wurst',265,15,0.5,22],['Merguez','Wurst',290,16,1,24],
-      ['Sucuk','Wurst',420,18,2,38],['Pastrami','Wurst',145,22,1,5.5],
-      // 8. Getreide, Brot, Nudeln
-      ['Weizen','Getreide',340,12,71,1.8],['Dinkel','Getreide',338,14,70,2.4],['Roggen','Getreide',335,10,73,1.6],['Hafer','Getreide',370,13,60,7],
-      ['Gerste','Getreide',354,12,73,2.3],['Mais','Getreide',365,9.4,74,4.7],['Reis','Getreide',350,7.5,78,0.8],['Naturreis','Getreide',362,7.5,76,2.7],
-      ['Basmatireis','Getreide',350,8,77,0.7],['Jasminreis','Getreide',352,7.2,78,0.6],['Wildreis','Getreide',357,15,75,1.1],['Risottoreis','Getreide',350,7,78,0.6],
-      ['Hirse','Getreide',378,11,73,4.2],['Quinoa','Getreide',368,14,64,6.1],['Amaranth','Getreide',371,14,65,7],['Buchweizen','Getreide',343,13,72,3.4],
-      ['Bulgur','Getreide',342,12,76,1.3],['Couscous','Getreide',356,12,72,1.6],['Grünkern','Getreide',330,11,63,2.7],['Polenta','Getreide',350,8,74,1.2],
-      ['Haferflocken','Getreide',372,13.5,58.7,7],['Weizenkleie','Getreide',216,16,20,4.3],['Haferkleie','Getreide',350,17,50,7],
-      ['Weizenmehl','Getreide',364,10,76,1],['Vollkornmehl','Getreide',340,13,72,2],['Dinkelmehl','Getreide',355,12,72,1.5],['Roggenmehl','Getreide',330,9,69,1.5],
-      ['Grieß','Getreide',360,12,73,1.1],['Cornflakes','Getreide',378,7.5,84,0.9],['Müsli','Getreide',365,10,65,6],['Granola','Getreide',450,9,60,18],
-      ['Weißbrot','Backwaren',265,9,49,3.2],['Vollkornbrot','Backwaren',230,8.5,41,2.5],['Mischbrot','Backwaren',245,8,46,1.5],['Roggenbrot','Backwaren',225,7,44,1.2],
-      ['Bauernbrot','Backwaren',240,8,46,1.3],['Sauerteigbrot','Backwaren',250,9,48,1.5],['Toastbrot','Backwaren',265,8.5,49,3.5],['Knäckebrot','Backwaren',335,10,65,2],
-      ['Pumpernickel','Backwaren',215,6,42,1.2],['Schwarzbrot','Backwaren',218,6.5,42,1.4],['Baguette','Backwaren',270,9,52,2],['Ciabatta','Backwaren',271,9,51,3.5],
-      ['Focaccia','Backwaren',280,8,42,8.5],['Fladenbrot','Backwaren',275,9,52,3],['Pita','Backwaren',275,9,55,1.2],['Naan','Backwaren',290,9,50,6],
-      ['Wraps','Backwaren',300,8,50,7],['Tortillas','Backwaren',300,8,50,7],['Brötchen','Backwaren',275,9,53,2],['Croissants','Backwaren',406,8.2,46,21],
-      ['Laugenbrezeln','Backwaren',220,7,42,2],['Laugenstangen','Backwaren',235,8,44,2.2],['Bagels','Backwaren',257,10,50,1.6],['Milchbrötchen','Backwaren',330,8.5,52,9.5],
-      ['Rosinenbrot','Backwaren',280,8,54,3.5],['Zwieback','Backwaren',395,11,73,6],
-      ['Spaghetti','Nudeln',356,12.5,71,1.5],['Penne','Nudeln',356,12.5,71,1.5],['Fusilli','Nudeln',356,12.5,71,1.5],['Farfalle','Nudeln',356,12.5,71,1.5],
-      ['Rigatoni','Nudeln',356,12.5,71,1.5],['Makkaroni','Nudeln',356,12.5,71,1.5],['Tagliatelle','Nudeln',356,12.5,71,1.5],['Fettuccine','Nudeln',356,12.5,71,1.5],
-      ['Linguine','Nudeln',356,12.5,71,1.5],['Lasagneplatten','Nudeln',356,12.5,71,1.5],['Ravioli','Nudeln',220,8,30,7],['Tortellini','Nudeln',285,11,42,8],
-      ['Gnocchi','Nudeln',160,4,33,0.5],['Cannelloni','Nudeln',356,12.5,71,1.5],['Udon','Nudeln',135,3.5,28,0.4],['Ramen','Nudeln',436,9.5,60,17],
-      ['Soba','Nudeln',340,14,70,1],['Glasnudeln','Nudeln',351,0.2,86,0.1],['Reisnudeln','Nudeln',364,6,80,0.6],['Eiernudeln','Nudeln',370,14,68,4],
-      ['Shirataki','Nudeln',9,0.2,0.5,0],['Instantnudeln','Nudeln',450,9,58,19],
-      // 9. Hülsenfrüchte, Nüsse, Öle, Eier, Pilze
-      ['Kichererbsen','Hülsenfrüchte',164,8.9,27,2.6],['Linsen','Hülsenfrüchte',116,9,20,0.4],['Rote Linsen','Hülsenfrüchte',350,25,60,1.2],
-      ['Belugalinsen','Hülsenfrüchte',340,24,57,1.4],['Weiße Bohnen','Hülsenfrüchte',139,9.7,25,0.4],['Kidneybohnen','Hülsenfrüchte',127,8.7,23,0.5],
-      ['Schwarze Bohnen','Hülsenfrüchte',132,8.9,24,0.5],['Sojabohnen','Hülsenfrüchte',173,17,10,9],['Edamame','Hülsenfrüchte',121,12,8.9,5.2],
-      ['Mungbohnen','Hülsenfrüchte',105,7,19,0.4],['Lupinen','Hülsenfrüchte',119,16,10,2.9],
-      ['Mandeln','Nüsse',579,21,22,50],['Haselnüsse','Nüsse',628,15,17,61],['Walnüsse','Nüsse',654,15,14,65],['Cashewkerne','Nüsse',553,18,30,44],
-      ['Pistazien','Nüsse',562,20,28,45],['Pekannüsse','Nüsse',691,9.2,14,72],['Paranüsse','Nüsse',656,14,12,66],['Macadamianüsse','Nüsse',718,7.9,14,76],
-      ['Erdnüsse','Nüsse',567,26,16,49],['Pinienkerne','Nüsse',673,14,13,68],['Kürbiskerne','Nüsse',559,30,11,49],['Sonnenblumenkerne','Nüsse',584,21,20,51],
-      ['Chiasamen','Nüsse',486,17,42,31],['Leinsamen','Nüsse',534,18,29,42],['Sesam','Nüsse',573,18,23,50],['Hanfsamen','Nüsse',553,32,8.7,49],
-      ['Mohn','Nüsse',525,18,28,42],['Flohsamenschalen','Nüsse',190,2,1,1],['Kokosraspeln','Nüsse',660,6.9,24,65],
-      ['Olivenöl','Öle & Fette',884,0,0,100,'mL'],['Rapsöl','Öle & Fette',884,0,0,100,'mL'],['Sonnenblumenöl','Öle & Fette',884,0,0,100,'mL'],
-      ['Leinöl','Öle & Fette',884,0,0,100,'mL'],['Kokosöl','Öle & Fette',862,0,0,100],['Sesamöl','Öle & Fette',884,0,0,100,'mL'],
-      ['Avocadoöl','Öle & Fette',884,0,0,100,'mL'],['Margarine','Öle & Fette',717,0.2,0.5,80],['Schmalz','Öle & Fette',898,0,0,99.8],['Ghee','Öle & Fette',898,0,0,99.8],
-      ['Hühnereier','Eier',143,12.6,0.7,9.5],['Wachteleier','Eier',158,13,0.4,11],['Enteneier','Eier',185,13,1.5,14],['Eigelb','Eier',322,16,3.6,27],['Eiweiß','Eier',52,11,0.7,0.2],
-      ['Champignons','Pilze',22,3.1,3.3,0.3],['Kräuterseitlinge','Pilze',35,3.3,6,0.4],['Austernpilze','Pilze',33,3.3,6.1,0.4],['Shiitake','Pilze',34,2.2,6.8,0.5],
-      ['Steinpilze','Pilze',34,5.4,1.5,0.4],['Pfifferlinge','Pilze',26,1.5,4,0.5],['Portobello','Pilze',22,2.1,3.9,0.4],
-      // 10. Süßigkeiten, Soßen, Getränke, Trockenfrüchte, Vegan, Algen
-      ['Vollmilchschokolade','Süßigkeiten',535,7.7,59,30],['Zartbitterschokolade','Süßigkeiten',546,4.9,61,31],['Weiße Schokolade','Süßigkeiten',539,5.9,59,32],
-      ['Gummibärchen','Süßigkeiten',343,6.9,77,0.1],['Fruchtgummi','Süßigkeiten',343,6,77,0.1],['Lakritz','Süßigkeiten',345,4,80,0.5],
-      ['Marshmallows','Süßigkeiten',318,1.8,81,0.2],['Schokoriegel','Süßigkeiten',480,6.5,62,23],['Proteinriegel','Süßigkeiten',370,32,30,12],
-      ['Butterkekse','Süßigkeiten',440,7.5,73,13],['Oreos','Süßigkeiten',480,5,69,20],['Brownies','Süßigkeiten',415,5,55,20],
-      ['Donuts','Süßigkeiten',421,5,51,22],['Muffins','Süßigkeiten',377,5,52,16],['Käsekuchen','Süßigkeiten',321,5.5,26,22],
-      ['Schokoladenkuchen','Süßigkeiten',389,5,52,19],['Eiscreme','Süßigkeiten',207,3.5,24,11],['Sorbet','Süßigkeiten',135,0.4,33,0],
-      ['Ketchup','Soßen',102,1.2,24,0.1],['Mayonnaise','Soßen',680,1,1,75],['Senf','Soßen',110,5.5,6,6],['BBQ-Soße','Soßen',172,1,40,0.6],
-      ['Sojasoße','Soßen',53,8,4.9,0.6,'mL'],['Teriyakisoße','Soßen',89,6,16,0,'mL'],['Sriracha','Soßen',93,2,19,0.9],['Sweet-Chili-Soße','Soßen',180,0.5,44,0.2],
-      ['Pesto','Soßen',450,5,5,45],['Aioli','Soßen',680,1,2,74],['Hummus','Soßen',250,7.5,14,17],['Guacamole','Soßen',160,2,8,15],
-      ['Tzatziki','Soßen',115,4,4,9],['Tomatensoße','Soßen',38,1.5,6,0.5],
-      ['Wasser','Getränke',0,0,0,0,'mL'],['Apfelsaft','Getränke',46,0.1,11,0.1,'mL'],['Orangensaft','Getränke',45,0.7,10,0.2,'mL'],
-      ['Cola','Getränke',42,0,10.6,0,'mL'],['Eistee','Getränke',30,0,7.2,0,'mL'],['Kaffee','Getränke',2,0.2,0,0,'mL'],
-      ['Cappuccino','Getränke',45,2.5,3.5,2.2,'mL'],['Latte Macchiato','Getränke',52,2.8,4,2.6,'mL'],
-      ['Rosinen','Trockenfrüchte',299,3.1,79,0.5],['Getrocknete Aprikosen','Trockenfrüchte',241,3.4,63,0.5],['Getrocknete Feigen','Trockenfrüchte',249,3.3,64,0.9],
-      ['Getrocknete Datteln','Trockenfrüchte',282,2.5,75,0.4],['Getrocknete Pflaumen','Trockenfrüchte',240,2.2,64,0.4],['Goji-Beeren','Trockenfrüchte',349,14,77,0.4],
-      ['Tofu','Vegan',120,12,1.9,7],['Räuchertofu','Vegan',180,18,1.5,11],['Seidentofu','Vegan',55,5.5,1.5,2.7],['Tempeh','Vegan',193,19,9,11],
-      ['Seitan','Vegan',140,25,6,1.5],['Sojajoghurt','Vegan',55,4,3,2.5],['Sojamilch','Vegan',38,3.3,2,1.8,'mL'],['Hafermilch','Vegan',45,1,6.5,1.5,'mL'],
-      ['Mandelmilch','Vegan',22,0.5,2.5,1.1,'mL'],['Kokosmilch','Vegan',197,2.2,2.8,21,'mL'],['Veganes Hack','Vegan',190,17,5,11],
-      ['Nori','Algen',35,5.8,5.1,0.3],['Wakame','Algen',45,3,9,0.6],['Spirulina','Algen',290,57,24,7.7],
-      // 11. Gerichte (Deutschland & Welt)
-      ['Schnitzel','Gericht',240,18,14,12],['Wiener Schnitzel','Gericht',245,19,14,12],['Jägerschnitzel','Gericht',215,17,10,12],['Cordon bleu','Gericht',265,19,15,14],
-      ['Rinderrouladen','Gericht',165,18,3,9],['Sauerbraten','Gericht',140,18,5,5],['Schweinebraten','Gericht',195,21,0,12],['Kassler mit Sauerkraut','Gericht',120,14,3,6],
-      ['Königsberger Klopse','Gericht',170,12,8,10],['Frikadellen','Gericht',235,15,8,16],['Currywurst mit Soße','Gericht',245,10,10,18],['Reibekuchen','Gericht',240,3.5,28,12],
-      ['Bratkartoffeln','Gericht',165,2.8,22,7],['Kartoffelgratin','Gericht',145,4.5,13,8],['Maultaschen','Gericht',210,9,24,8],['Käsespätzle','Gericht',235,10,25,10],
-      ['Schupfnudeln','Gericht',165,4.5,31,2.5],['Semmelknödel','Gericht',185,5,32,4],['Kartoffelknödel','Gericht',125,2.5,27,0.4],['Flammkuchen','Gericht',265,10,27,13],
-      ['Bauernfrühstück','Gericht',180,8,15,10],['Kartoffelsalat','Gericht',140,2.5,16,7],['Nudelsalat','Gericht',190,6,22,8.5],
-      ['Pizza Margherita','Italienisch',245,10,30,9.5],['Pizza Salami','Italienisch',268,11,29,12],['Pizza Prosciutto','Italienisch',250,12,29,9],
-      ['Pizza Tonno','Italienisch',248,13,27,9.5],['Pizza Quattro Formaggi','Italienisch',295,13,27,15],['Spaghetti Bolognese','Italienisch',145,7.5,16,5.5],
-      ['Spaghetti Carbonara','Italienisch',215,9.5,21,10],['Spaghetti Aglio e Olio','Italienisch',195,5.5,27,7],['Penne Arrabbiata','Italienisch',135,4.5,22,3],
-      ['Lasagne','Italienisch',160,8.5,14,7.5],['Risotto Milanese','Italienisch',155,3.5,24,4.5],['Bruschetta','Italienisch',180,4.5,26,6],['Caprese','Italienisch',165,11,3,12],
-      ['Gyros','Griechisch',215,21,2,14],['Gyros Pita','Griechisch',235,12,26,9],['Souvlaki','Griechisch',175,24,1,8.5],['Bifteki','Griechisch',225,18,5,15],['Moussaka','Griechisch',165,8.5,10,10],
-      ['Döner Kebab','Türkisch',225,13,21,10],['Dürüm Döner','Türkisch',235,12,26,9.5],['Lahmacun','Türkisch',215,9,27,7.5],['Pide mit Käse','Türkisch',265,11,31,10],['Köfte','Türkisch',225,17,7,14],
-      ['Hamburger','Amerikanisch',250,13,28,10],['Cheeseburger','Amerikanisch',275,14,27,12],['Chickenburger','Amerikanisch',235,14,24,9],['Mac and Cheese','Amerikanisch',195,8,20,9],
-      ['Chicken Wings','Amerikanisch',265,20,5,18],['Chicken Nuggets','Amerikanisch',260,14,18,15],['Pulled Pork','Amerikanisch',210,20,4,13],['Chili con Carne','Amerikanisch',135,9,13,5],
-      ['Tacos','Mexikanisch',220,11,22,9.5],['Burritos','Mexikanisch',210,10,26,7.5],['Quesadillas','Mexikanisch',285,12,25,15],['Nachos','Mexikanisch',320,8,35,16],['Fajitas','Mexikanisch',165,12,15,6],
-      ['Gebratene Nudeln','Chinesisch',185,6,26,6],['Gebratener Reis','Chinesisch',175,5.5,27,5],['Süß-saures Hähnchen','Chinesisch',180,10,22,5.5],['Frühlingsrollen','Chinesisch',225,5,25,12],
-      ['Sushi','Japanisch',145,5.5,26,1.5],['Maki','Japanisch',140,5,26,1.2],['Nigiri','Japanisch',145,7,24,1.8],['Ramen-Suppe','Japanisch',110,5.5,14,3.5],['Gyoza','Japanisch',190,8,22,7.5],
-      ['Butter Chicken','Indisch',175,11,9,10],['Chicken Tikka Masala','Indisch',155,12,8,8.5],['Chicken Biryani','Indisch',165,8,22,4.5],['Dal Tadka','Indisch',120,6.5,16,3],['Palak Paneer','Indisch',140,8,5,10],
-      ['Bibimbap','Koreanisch',145,6.5,20,4],['Bulgogi','Koreanisch',175,15,10,8],['Kimchi','Koreanisch',20,1.5,3,0.2],
-      ['Pad Thai','Thailändisch',170,7,24,5],['Red Curry','Thailändisch',135,8,8,8],['Green Curry','Thailändisch',130,8,7,8],['Pho','Vietnamesisch',65,5,8,1.5],
-      ['Falafel','Orientalisch',333,13,32,18],['Shawarma','Orientalisch',215,14,18,10],['Shakshuka','Orientalisch',95,4.5,6,6],['Taboulé','Orientalisch',110,3,15,4],
-      ['Pommes frites','Fast Food',290,3.5,38,14],['Süßkartoffelpommes','Fast Food',250,2.5,35,11],['Kartoffelpüree','Fast Food',110,2,16,4],['Rührei','Frühstück',155,11,1.5,12],
-      ['Spiegelei','Frühstück',185,13,0.8,14],['Omelett','Frühstück',165,11,2,12],['Pancakes','Frühstück',227,6.4,28,10],['Porridge','Frühstück',95,3.5,15,2],
-      ['Overnight Oats','Frühstück',130,5.5,19,3.2],['Avocado-Toast','Frühstück',220,5.5,22,12],['Tiramisu','Dessert',275,5,26,17],['Kaiserschmarrn','Dessert',235,7,29,10],
-      ['Milchreis','Dessert',125,3.5,21,3],['Grießbrei','Dessert',115,3.5,19,2.8],['Apfelstrudel','Dessert',245,3,34,11],['Mousse au Chocolat','Dessert',295,4.5,24,20]
-    ];
-
-    function mergeBulkFoods() {
-      const existing = new Set((nutState.foods || []).map(f => f.name.toLowerCase()));
-      const additions = BULK_FOOD_DB
-        .filter(([name]) => !existing.has(name.toLowerCase()))
-        .map(([name, brand, kcal, p, c, f, unit], i) => ({
-          id: 'b_' + i,
-          name,
-          brand,
-          amount: 100,
-          unit: unit || 'g',
-          kcal, p, c, f,
-          fiber: 0, sugar: 0, salt: 0, na: 0, k: 0
-        }));
-      nutState.foods = [...(nutState.foods || []), ...additions];
-    }
-
-    let nutState = {
-      currentDate: new Date().toISOString().slice(0, 10),
-      goalKcal: 3400,
-      goalP: 190,
-      goalC: 425,
-      goalF: 95,
-      foods: [...DEFAULT_FOODS],
-      meals: [],
-      favorites: ['f1', 'f3', 'f31', 'f29'],
-      recentSearches: ['High pro', 'Pizza Salami', 'Banane', 'Mozarella', 'Haferflocken', 'Jasmin Reis'],
-      logs: {} // { 'YYYY-MM-DD': { breakfast: [], lunch: [], dinner: [], snacks: [] } }
-    };
-    let activeMealId = 'breakfast';
-    let nutFilterMode = 'all'; // 'all' | 'fav' | 'custom'
-    let activeDetailFood = null;
-    let html5QrScanner = null;
-
-    function loadNutState() {
-      try {
-        const raw = localStorage.getItem(NUT_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          nutState = { ...nutState, ...parsed };
-          if (!nutState.foods || !nutState.foods.length) nutState.foods = [...DEFAULT_FOODS];
-        }
-      } catch (e) {}
-      mergeBulkFoods();
-    }
-
-    function saveNutState() {
-      try { localStorage.setItem(NUT_STORAGE_KEY, JSON.stringify(nutState)); } catch (e) {}
-    }
-
-    function getDayLog(dateStr) {
-      if (!nutState.logs) nutState.logs = {};
-      if (!nutState.logs[dateStr]) {
-        nutState.logs[dateStr] = { breakfast: [], lunch: [], dinner: [], snacks: [] };
-      }
-      return nutState.logs[dateStr];
-    }
-
-    function addFoodToActiveMeal(item) {
-      if (!item) return;
-      const dayLog = getDayLog(nutState.currentDate);
-      if (!dayLog[activeMealId]) dayLog[activeMealId] = [];
-      dayLog[activeMealId].push({
-        ...item,
-        entryId: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
-      });
-      saveNutState();
-      renderNutritionTab();
-      showToast(`${item.name} (+${Math.round(item.kcal || 0)} kcal) hinzugefügt!`, 'emerald');
-    }
-
-    function renderNutritionTab() {
-      const dateStr = nutState.currentDate;
-      const dObj = new Date(dateStr + 'T12:00:00');
-      const todayISO = new Date().toISOString().slice(0, 10);
-      const dayTitleEl = document.getElementById('nutDayTitle');
-      const dayDateEl = document.getElementById('nutDayDate');
-      if (dayTitleEl) {
-        dayTitleEl.textContent = dateStr === todayISO ? 'Heute' : dObj.toLocaleDateString('de-DE', { weekday: 'long' });
-      }
-      if (dayDateEl) {
-        dayDateEl.textContent = dObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      }
-
-      const goalKcal = nutState.goalKcal || 3400;
-      const goalC = nutState.goalC || 425;
-      const goalP = nutState.goalP || 190;
-      const goalF = nutState.goalF || 95;
-      const goalLabel = document.getElementById('nutGoalLabel');
-      if (goalLabel) goalLabel.textContent = fmtInt(goalKcal);
-
-      const dayLog = getDayLog(dateStr);
-      const allItems = MEAL_DEFS.flatMap(m => dayLog[m.id] || []);
-      const sum = (key) => allItems.reduce((acc, it) => acc + (Number(it[key]) || 0), 0);
-
-      const eatenKcal = Math.round(sum('kcal'));
-      const eatenC = sum('c');
-      const eatenP = sum('p');
-      const eatenF = sum('f');
-      const remaining = Math.max(0, goalKcal - eatenKcal);
-
-      document.getElementById('nutEaten').textContent = fmtInt(eatenKcal);
-      document.getElementById('nutRemaining').textContent = fmtInt(remaining);
-      document.getElementById('nutBurned').textContent = '0';
-
-      // Ring gauge update (r = 50 -> circumference = 314.16)
-      const circ = 314.16;
-      const pct = Math.min(1, eatenKcal / Math.max(1, goalKcal));
-      const arc = document.getElementById('nutRingArc');
-      if (arc) {
-        arc.setAttribute('stroke-dashoffset', (circ * (1 - pct)).toFixed(2));
-        arc.setAttribute('stroke', eatenKcal > goalKcal ? '#f43f5e' : '#10b981');
-      }
-
-      // Macro bars
-      document.getElementById('nutCarbsVal').textContent = `${Math.round(eatenC)} / ${goalC}g`;
-      document.getElementById('nutProteinVal').textContent = `${Math.round(eatenP)} / ${goalP}g`;
-      document.getElementById('nutFatVal').textContent = `${Math.round(eatenF)} / ${goalF}g`;
-      document.getElementById('nutCarbsBar').style.width = `${Math.min(100, (eatenC / Math.max(1, goalC)) * 100)}%`;
-      document.getElementById('nutProteinBar').style.width = `${Math.min(100, (eatenP / Math.max(1, goalP)) * 100)}%`;
-      document.getElementById('nutFatBar').style.width = `${Math.min(100, (eatenF / Math.max(1, goalF)) * 100)}%`;
-
-      // Meals list
-      const mealsContainer = document.getElementById('nutMealsContainer');
-      if (mealsContainer) {
-        mealsContainer.innerHTML = MEAL_DEFS.map(m => {
-          const items = dayLog[m.id] || [];
-          const mKcal = Math.round(items.reduce((s, it) => s + (Number(it.kcal) || 0), 0));
-          const mTarget = Math.round(goalKcal * m.share);
-          const itemsHtml = items.length ? `
-            <div class="mt-2.5 space-y-1.5 border-t border-zinc-800/60 pt-2">
-              ${items.map((it, idx) => `
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="truncate text-zinc-300">${it.name} <span class="text-zinc-500">(${it.amount || 1} ${it.unit || 'g'})</span></span>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="font-mono text-zinc-400">${Math.round(it.kcal || 0)} kcal</span>
-                    <button type="button" data-del-meal="${m.id}" data-del-idx="${idx}" class="text-zinc-500 hover:text-rose-400 px-1" aria-label="Entfernen">✕</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>` : '';
-          return `
-            <div class="p-4">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-800/90 text-xl">${m.emoji}</div>
-                  <div class="min-w-0">
-                    <div class="text-sm font-bold text-white">${m.name}</div>
-                    <div class="text-xs text-zinc-400">${fmtInt(mKcal)} / ${fmtInt(mTarget)} kcal</div>
-                  </div>
-                </div>
-                <button type="button" data-open-meal="${m.id}" class="tap-target flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl font-bold text-zinc-950 transition hover:bg-zinc-200">+</button>
-              </div>
-              ${itemsHtml}
-            </div>`;
-        }).join('');
-
-        mealsContainer.querySelectorAll('[data-open-meal]').forEach(btn => {
-          btn.addEventListener('click', () => openNutSearch(btn.dataset.openMeal));
-        });
-        mealsContainer.querySelectorAll('[data-del-meal]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const mId = btn.dataset.delMeal;
-            const idx = Number(btn.dataset.delIdx);
-            if (dayLog[mId]) {
-              dayLog[mId].splice(idx, 1);
-              saveNutState();
-              renderNutritionTab();
-            }
-          });
-        });
-      }
-
-      // Micros & electrolytes panel
-      const microsGrid = document.getElementById('nutMicrosGrid');
-      if (microsGrid) {
-        const micros = [
-          ['Ballaststoffe', `${fmtDec(sum('fiber'), 1)} g`],
-          ['Zucker', `${fmtDec(sum('sugar'), 1)} g`],
-          ['Salz', `${fmtDec(sum('salt'), 2)} g`],
-          ['Natrium', `${fmtInt(sum('na'))} mg`],
-          ['Kalium', `${fmtInt(sum('k'))} mg`],
-          ['Protein', `${fmtDec(eatenP, 1)} g`],
-          ['Kohlenhydrate', `${fmtDec(eatenC, 1)} g`],
-          ['Fett', `${fmtDec(eatenF, 1)} g`]
-        ];
-        microsGrid.innerHTML = micros.map(([label, val]) => `
-          <div class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
-            <div class="text-[11px] text-zinc-400">${label}</div>
-            <div class="mt-0.5 text-sm font-bold text-white">${val}</div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderRecentSearches(query) {
-      const box = document.getElementById('nutRecentSearchesBox');
-      const list = document.getElementById('nutRecentSearchesList');
-      if (!box || !list) return;
-      if (query.trim() || nutFilterMode !== 'all' || !nutState.recentSearches?.length) {
-        box.classList.add('hidden');
-        return;
-      }
-      box.classList.remove('hidden');
-      list.innerHTML = nutState.recentSearches.slice(0, 6).map(term => `
-        <button type="button" data-recent-term="${term}" class="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300 hover:border-emerald-400/60 hover:text-white">${term}</button>
-      `).join('');
-      list.querySelectorAll('[data-recent-term]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.recentTerm;
-          document.getElementById('nutSearchInput').value = val;
-          renderFoodSearchResults(val);
-        });
-      });
-    }
-
-    function addRecentSearch(term) {
-      const clean = (term || '').trim();
-      if (clean.length < 2) return;
-      nutState.recentSearches = [clean, ...(nutState.recentSearches || []).filter(t => t.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
-      saveNutState();
-    }
-
-    function openFoodDetail(item) {
-      activeDetailFood = item;
-      document.getElementById('nutFoodResults').classList.add('hidden');
-      const view = document.getElementById('nutFoodDetailView');
-      view.classList.remove('hidden');
-      view.classList.add('flex');
-      document.getElementById('nutDetailName').textContent = item.name;
-      document.getElementById('nutDetailBrand').textContent = item.brand || 'Lebensmittel';
-      const amtInput = document.getElementById('nutDetailAmount');
-      const unitSelect = document.getElementById('nutDetailUnitSelect');
-      const baseUnit = item.unit || 'g';
-      const baseAmt = item.amount || 100;
-      amtInput.value = baseAmt;
-      if (unitSelect) {
-        if (baseUnit === 'mL') {
-          unitSelect.innerHTML = `
-            <option value="1">Milliliter (mL)</option>
-            <option value="250">Glas (250 mL)</option>
-            <option value="100">Portion (100 mL)</option>
-          `;
-        } else {
-          unitSelect.innerHTML = `
-            <option value="1">Gramm (g)</option>
-            <option value="50">Stück, klein (50 g)</option>
-            <option value="120">Stück, mittel (120 g)</option>
-            <option value="6">Scheibe (6 g)</option>
-            <option value="${baseAmt}">Portion (${baseAmt} ${baseUnit})</option>
-          `;
-        }
-        unitSelect.value = '1';
-      }
-
-      const favBtn = document.getElementById('nutDetailFavBtn');
-      const isFav = (nutState.favorites || []).includes(item.id);
-      favBtn.textContent = isFav ? '★' : '☆';
-      favBtn.className = isFav
-        ? 'rounded-full border border-amber-400/60 bg-amber-500/15 px-3 py-1.5 text-sm text-amber-300'
-        : 'rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-400 hover:text-amber-300';
-
-      // Food Rating Badges
-      const badges = [];
-      const kcal100 = (item.kcal / Math.max(1, item.amount || 100)) * 100;
-      const sugar100 = ((item.sugar || 0) / Math.max(1, item.amount || 100)) * 100;
-      if (kcal100 <= 120) badges.push(['💚 Wenig Kalorien', 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300']);
-      if (sugar100 <= 5) badges.push(['💚 Wenig Zucker', 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300']);
-      if (item.p >= 15) badges.push(['💚 Proteinreich', 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300']);
-      if (item.f <= 3) badges.push(['💚 Fettarm', 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300']);
-      if ((item.salt || 0) <= 0.3) badges.push(['💚 Salzarm', 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300']);
-      if (item.c >= 20) badges.push(['⚠️ Viel Carbs', 'border-amber-500/30 bg-amber-500/10 text-amber-300']);
-      document.getElementById('nutDetailRatings').innerHTML = badges.length
-        ? badges.map(([txt, cls]) => `<span class="rounded-full border px-2.5 py-1 text-[11px] font-semibold ${cls}">${txt}</span>`).join('')
-        : `<span class="text-xs text-zinc-500">Standard-Nährwertprofil</span>`;
-
-      updateDetailMacros();
-    }
-
-    function getDetailEffectiveGrams() {
-      if (!activeDetailFood) return 100;
-      const amt = Math.max(0.01, Number(document.getElementById('nutDetailAmount').value) || 0);
-      const unitMult = Number(document.getElementById('nutDetailUnitSelect')?.value) || 1;
-      return amt * unitMult;
-    }
-
-    function updateDetailMacros() {
-      if (!activeDetailFood) return;
-      const base = Math.max(1, activeDetailFood.amount || 100);
-      const effectiveAmt = getDetailEffectiveGrams();
-      const ratio = effectiveAmt / base;
-      document.getElementById('nutDetailKcal').textContent = Math.round((activeDetailFood.kcal || 0) * ratio);
-      document.getElementById('nutDetailC').textContent = `${fmtDec((activeDetailFood.c || 0) * ratio, 1)}g`;
-      document.getElementById('nutDetailP').textContent = `${fmtDec((activeDetailFood.p || 0) * ratio, 1)}g`;
-      document.getElementById('nutDetailF').textContent = `${fmtDec((activeDetailFood.f || 0) * ratio, 1)}g`;
-    }
-
-    function closeFoodDetail() {
-      activeDetailFood = null;
-      const view = document.getElementById('nutFoodDetailView');
-      view.classList.add('hidden');
-      view.classList.remove('flex');
-      document.getElementById('nutFoodResults').classList.remove('hidden');
-    }
-
-    function renderFoodSearchResults(filter = '') {
-      const q = filter.trim().toLowerCase();
-      document.getElementById('nutClearSearchBtn')?.classList.toggle('hidden', !q);
-      renderRecentSearches(filter);
-      const all = [
-        ...(nutState.meals || []).map(m => ({ ...m, isMeal: true })),
-        ...(nutState.foods || [])
-      ].filter(it => {
-        if (nutFilterMode === 'fav' && !(nutState.favorites || []).includes(it.id)) return false;
-        if (nutFilterMode === 'custom' && !it.isMeal && !String(it.id || '').startsWith('cf_')) return false;
-        return !q || it.name.toLowerCase().includes(q) || (it.brand || '').toLowerCase().includes(q);
-      });
-
-      document.getElementById('nutFoodResults').innerHTML = all.length
-        ? all.map((it, idx) => `
-          <div class="flex items-center justify-between gap-3 py-3">
-            <button type="button" data-detail-idx="${idx}" class="min-w-0 flex-1 text-left">
-              <div class="truncate text-sm font-semibold text-white">${it.isMeal ? '🍱 ' : ''}${it.name}</div>
-              <div class="text-[11px] text-zinc-400">${it.brand ? it.brand + ', ' : ''}${it.amount || 1} ${it.unit || 'Port.'} • P ${Math.round(it.p)}g C ${Math.round(it.c)}g F ${Math.round(it.f)}g</div>
-            </button>
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="font-mono text-xs font-bold text-zinc-200">${Math.round(it.kcal)} kcal</span>
-              <button type="button" data-add-idx="${idx}" class="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400 text-lg font-bold text-emerald-400 hover:bg-emerald-500/20">+</button>
-            </div>
-          </div>`).join('')
-        : `<div class="py-8 text-center text-xs text-zinc-500">Keine Treffer. Nutze „+ Erstellen“ oder den Barcode-Scanner.</div>`;
-
-      document.querySelectorAll('[data-add-idx]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          addRecentSearch(filter);
-          addFoodToActiveMeal(all[Number(btn.dataset.addIdx)]);
-        });
-      });
-      document.querySelectorAll('[data-detail-idx]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          addRecentSearch(filter);
-          openFoodDetail(all[Number(btn.dataset.detailIdx)]);
-        });
-      });
-    }
-
-    function openNutSearch(mealId) {
-      activeMealId = mealId;
-      const def = MEAL_DEFS.find(m => m.id === mealId) || MEAL_DEFS[0];
-      document.getElementById('nutModalMealEmoji').textContent = def.emoji;
-      document.getElementById('nutModalMealTitle').textContent = def.name;
-      document.getElementById('nutSearchInput').value = '';
-      document.getElementById('nutBarcodeBox').classList.add('hidden');
-      closeFoodDetail();
-      stopBarcodeScanner();
-      renderFoodSearchResults('');
-      const modal = document.getElementById('nutSearchModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeNutSearch() {
-      stopBarcodeScanner();
-      const modal = document.getElementById('nutSearchModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function stopBarcodeScanner() {
-      if (html5QrScanner) {
-        try { html5QrScanner.stop().catch(() => {}); } catch (e) {}
-        html5QrScanner = null;
-      }
-    }
-
-    async function lookupBarcode(ean) {
-      const status = document.getElementById('nutBarcodeStatus');
-      if (!ean) return;
-      status.textContent = `Suche EAN ${ean} bei OpenFoodFacts...`;
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`);
-        const data = await res.json();
-        if (data.status === 1 && data.product) {
-          const p = data.product;
-          const n = p.nutriments || {};
-          const item = {
-            id: 'ean_' + ean,
-            name: p.product_name || `Produkt ${ean}`,
-            brand: p.brands || 'OpenFoodFacts',
-            amount: 100,
-            unit: 'g',
-            kcal: Math.round(n['energy-kcal_100g'] || n['energy-kcal'] || 0),
-            p: Number((n.proteins_100g || 0).toFixed(1)),
-            c: Number((n.carbohydrates_100g || 0).toFixed(1)),
-            f: Number((n.fat_100g || 0).toFixed(1)),
-            fiber: Number((n.fiber_100g || 0).toFixed(1)),
-            sugar: Number((n.sugars_100g || 0).toFixed(1)),
-            salt: Number((n.salt_100g || 0).toFixed(2)),
-            na: Math.round((n.sodium_100g || 0) * 1000),
-            k: Math.round((n.potassium_100g || 0) * 1000)
-          };
-          nutState.foods.unshift(item);
-          saveNutState();
-          addFoodToActiveMeal(item);
-          status.textContent = `Gefunden & hinzugefügt: ${item.name} (${item.kcal} kcal / 100g)`;
-          renderFoodSearchResults(item.name);
-        } else {
-          status.textContent = `Produkt für EAN ${ean} nicht gefunden.`;
-        }
-      } catch (e) {
-        status.textContent = 'Fehler beim Abruf von OpenFoodFacts.';
-      }
-    }
-
-    function openCreateModal(directMode = null) {
-      const m = document.getElementById('nutCreateModal');
-      const menu = document.getElementById('nutCreateMenu');
-      const wrap = document.getElementById('nutCreateFormWrap');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      if (directMode) {
-        showCreateForm(directMode);
-      } else {
-        menu.classList.remove('hidden');
-        wrap.classList.add('hidden');
-      }
-    }
-
-    function showCreateForm(mode) {
-      const menu = document.getElementById('nutCreateMenu');
-      const wrap = document.getElementById('nutCreateFormWrap');
-      menu.classList.add('hidden');
-      wrap.classList.remove('hidden');
-
-      if (mode === 'quick') {
-        wrap.innerHTML = `
-          <div class="text-sm font-bold text-amber-300">⚡ Quick Add</div>
-          <input id="qaName" placeholder="Bezeichnung (z.B. Döner)" class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="qaKcal" type="number" placeholder="kcal" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="qaP" type="number" placeholder="Protein (g)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="qaC" type="number" placeholder="Carbs (g)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="qaF" type="number" placeholder="Fett (g)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-          </div>
-          <button id="qaSaveBtn" type="button" class="w-full rounded-full bg-white py-2.5 text-sm font-bold text-zinc-950">Tracken</button>`;
-        document.getElementById('qaSaveBtn').onclick = () => {
-          addFoodToActiveMeal({
-            id: 'q_' + Date.now(), name: document.getElementById('qaName').value || 'Quick Add',
-            brand: 'Quick', amount: 1, unit: 'Port.',
-            kcal: Number(document.getElementById('qaKcal').value) || 0,
-            p: Number(document.getElementById('qaP').value) || 0,
-            c: Number(document.getElementById('qaC').value) || 0,
-            f: Number(document.getElementById('qaF').value) || 0
-          });
-          document.getElementById('nutCreateModal').classList.add('hidden');
-        };
-      } else if (mode === 'food') {
-        wrap.innerHTML = `
-          <div class="text-sm font-bold text-emerald-300">🥕 Neues Lebensmittel</div>
-          <input id="nfName" placeholder="Name (z.B. Proteinpudding)" class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-          <input id="nfBrand" placeholder="Marke (optional)" class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="nfAmount" type="number" value="100" placeholder="Menge" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="nfUnit" value="g" placeholder="Einheit (g/mL)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="nfKcal" type="number" placeholder="kcal" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="nfP" type="number" placeholder="Protein (g)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="nfC" type="number" placeholder="Carbs (g)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-            <input id="nfF" type="number" placeholder="Fett (g)" class="rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-          </div>
-          <button id="nfSaveBtn" type="button" class="w-full rounded-full bg-white py-2.5 text-sm font-bold text-zinc-950">Speichern</button>`;
-        document.getElementById('nfSaveBtn').onclick = () => {
-          const item = {
-            id: 'cf_' + Date.now(), name: document.getElementById('nfName').value || 'Eigenes Lebensmittel',
-            brand: document.getElementById('nfBrand').value || 'Eigen',
-            amount: Number(document.getElementById('nfAmount').value) || 100,
-            unit: document.getElementById('nfUnit').value || 'g',
-            kcal: Number(document.getElementById('nfKcal').value) || 0,
-            p: Number(document.getElementById('nfP').value) || 0,
-            c: Number(document.getElementById('nfC').value) || 0,
-            f: Number(document.getElementById('nfF').value) || 0
-          };
-          nutState.foods.unshift(item);
-          saveNutState();
-          renderFoodSearchResults('');
-          showToast(`${item.name} dauerhaft gespeichert!`, 'emerald');
-          document.getElementById('nutCreateModal').classList.add('hidden');
-        };
-      } else if (mode === 'meal') {
-        const picked = [];
-        wrap.innerHTML = `
-          <div class="text-sm font-bold text-cyan-300">🍱 Neues Gericht (Meal)</div>
-          <input id="nmName" placeholder="Name des Gerichts (z.B. Post-Workout Bowl)" class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white" />
-          <div class="text-xs text-zinc-400">Zutaten hinzufügen:</div>
-          <select id="nmFoodSel" class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">
-            ${nutState.foods.map((f, i) => `<option value="${i}">${f.name} (${f.kcal} kcal)</option>`).join('')}
-          </select>
-          <button id="nmAddIngBtn" type="button" class="w-full rounded-xl border border-cyan-500/40 bg-cyan-500/10 py-2 text-xs font-semibold text-cyan-300">+ Zutat hinzufügen</button>
-          <div id="nmIngList" class="max-h-32 space-y-1 overflow-y-auto text-xs text-zinc-300"></div>
-          <button id="nmSaveBtn" type="button" class="w-full rounded-full bg-white py-2.5 text-sm font-bold text-zinc-950">Gericht speichern</button>`;
-        const renderPicked = () => {
-          document.getElementById('nmIngList').innerHTML = picked.map(p => `<div>• ${p.name} (${p.kcal} kcal)</div>`).join('');
-        };
-        document.getElementById('nmAddIngBtn').onclick = () => {
-          picked.push(nutState.foods[Number(document.getElementById('nmFoodSel').value)]);
-          renderPicked();
-        };
-        document.getElementById('nmSaveBtn').onclick = () => {
-          if (!picked.length) return showToast('Bitte mindestens 1 Zutat hinzufügen!', 'rose');
-          const sum = (k) => picked.reduce((s, p) => s + (p[k] || 0), 0);
-          const meal = {
-            id: 'cm_' + Date.now(), name: document.getElementById('nmName').value || 'Eigenes Gericht',
-            brand: `${picked.length} Zutaten`, amount: 1, unit: 'Gericht',
-            kcal: Math.round(sum('kcal')), p: Number(sum('p').toFixed(1)), c: Number(sum('c').toFixed(1)),
-            f: Number(sum('f').toFixed(1)), fiber: sum('fiber'), sugar: sum('sugar'), salt: sum('salt'), na: sum('na'), k: sum('k')
-          };
-          nutState.meals.unshift(meal);
-          saveNutState();
-          renderFoodSearchResults('');
-          showToast(`Gericht „${meal.name}“ gespeichert (${meal.kcal} kcal)!`, 'emerald');
-          document.getElementById('nutCreateModal').classList.add('hidden');
-        };
-      }
-    }
-
-    // Nutrition Event Bindings
-    document.getElementById('nutPrevDay').addEventListener('click', () => {
-      const d = new Date(nutState.currentDate + 'T12:00:00'); d.setDate(d.getDate() - 1);
-      nutState.currentDate = d.toISOString().slice(0, 10); renderNutritionTab();
-    });
-    document.getElementById('nutNextDay').addEventListener('click', () => {
-      const d = new Date(nutState.currentDate + 'T12:00:00'); d.setDate(d.getDate() + 1);
-      nutState.currentDate = d.toISOString().slice(0, 10); renderNutritionTab();
-    });
-    document.getElementById('nutDetailsBtn').addEventListener('click', () => document.getElementById('nutMicrosPanel').classList.toggle('hidden'));
-    document.getElementById('nutCloseMicrosBtn').addEventListener('click', () => document.getElementById('nutMicrosPanel').classList.add('hidden'));
-    document.getElementById('nutCloseSearchBtn').addEventListener('click', closeNutSearch);
-    document.getElementById('nutDoneSearchBtn').addEventListener('click', closeNutSearch);
-    document.getElementById('nutSearchInput').addEventListener('input', (e) => renderFoodSearchResults(e.target.value));
-    document.getElementById('nutClearSearchBtn').addEventListener('click', () => {
-      document.getElementById('nutSearchInput').value = '';
-      renderFoodSearchResults('');
-    });
-    document.getElementById('nutFilterFavBtn').addEventListener('click', () => {
-      nutFilterMode = nutFilterMode === 'fav' ? 'all' : 'fav';
-      document.getElementById('nutFilterFavBtn').className = nutFilterMode === 'fav'
-        ? 'rounded-full border border-amber-400/60 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300 transition'
-        : 'rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-300 transition hover:border-amber-400/50';
-      document.getElementById('nutFilterCustomBtn').className = 'rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-300 transition hover:border-cyan-400/50';
-      renderFoodSearchResults(document.getElementById('nutSearchInput').value);
-    });
-    document.getElementById('nutFilterCustomBtn').addEventListener('click', () => {
-      nutFilterMode = nutFilterMode === 'custom' ? 'all' : 'custom';
-      document.getElementById('nutFilterCustomBtn').className = nutFilterMode === 'custom'
-        ? 'rounded-full border border-cyan-400/60 bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-300 transition'
-        : 'rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-300 transition hover:border-cyan-400/50';
-      document.getElementById('nutFilterFavBtn').className = 'rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-300 transition hover:border-amber-400/50';
-      renderFoodSearchResults(document.getElementById('nutSearchInput').value);
-    });
-    document.getElementById('nutDetailBackBtn').addEventListener('click', closeFoodDetail);
-    document.getElementById('nutDetailAmount').addEventListener('input', updateDetailMacros);
-    document.getElementById('nutDetailUnitSelect')?.addEventListener('change', (e) => {
-      const unitMult = Number(e.target.value) || 1;
-      const amtInput = document.getElementById('nutDetailAmount');
-      amtInput.value = unitMult === 1 ? (activeDetailFood?.amount || 100) : 1;
-      updateDetailMacros();
-    });
-    document.querySelectorAll('.nut-frac-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const frac = Number(btn.dataset.frac) || 1;
-        const amtInput = document.getElementById('nutDetailAmount');
-        const unitMult = Number(document.getElementById('nutDetailUnitSelect')?.value) || 1;
-        const base = unitMult === 1 ? (activeDetailFood?.amount || 100) : 1;
-        amtInput.value = Number((base * frac).toFixed(2));
-        updateDetailMacros();
-      });
-    });
-    document.getElementById('nutDetailFavBtn').addEventListener('click', () => {
-      if (!activeDetailFood) return;
-      const favs = nutState.favorites || [];
-      const idx = favs.indexOf(activeDetailFood.id);
-      if (idx >= 0) favs.splice(idx, 1); else favs.push(activeDetailFood.id);
-      nutState.favorites = favs;
-      saveNutState();
-      openFoodDetail(activeDetailFood);
-    });
-    document.getElementById('nutDetailAddBtn').addEventListener('click', () => {
-      if (!activeDetailFood) return;
-      const base = Math.max(1, activeDetailFood.amount || 100);
-      const amt = getDetailEffectiveGrams();
-      const r = amt / base;
-      addFoodToActiveMeal({
-        ...activeDetailFood,
-        amount: Math.round(amt * 10) / 10,
-        kcal: Math.round((activeDetailFood.kcal || 0) * r),
-        p: Number(((activeDetailFood.p || 0) * r).toFixed(1)),
-        c: Number(((activeDetailFood.c || 0) * r).toFixed(1)),
-        f: Number(((activeDetailFood.f || 0) * r).toFixed(1)),
-        fiber: (activeDetailFood.fiber || 0) * r,
-        sugar: (activeDetailFood.sugar || 0) * r,
-        salt: (activeDetailFood.salt || 0) * r,
-        na: (activeDetailFood.na || 0) * r,
-        k: (activeDetailFood.k || 0) * r
-      });
-      closeFoodDetail();
-    });
-    document.getElementById('nutOpenCreateBtn').addEventListener('click', () => openCreateModal(null));
-    document.getElementById('nutCloseCreateBtn').addEventListener('click', () => document.getElementById('nutCreateModal').classList.add('hidden'));
-    document.querySelectorAll('[data-create-mode]').forEach(b => b.addEventListener('click', () => showCreateForm(b.dataset.createMode)));
-    document.getElementById('nutTileQuick').addEventListener('click', () => openCreateModal('quick'));
-    document.getElementById('nutTileMeal').addEventListener('click', () => openCreateModal('meal'));
-    document.getElementById('nutTileSearch').addEventListener('click', () => {
-      stopBarcodeScanner();
-      document.getElementById('nutBarcodeBox').classList.add('hidden');
-    });
-    document.getElementById('nutTileBarcode').addEventListener('click', () => {
-      const box = document.getElementById('nutBarcodeBox');
-      box.classList.remove('hidden');
-      if (typeof Html5Qrcode !== 'undefined' && !html5QrScanner) {
-        html5QrScanner = new Html5Qrcode('nutQrReader');
-        html5QrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 120 } }, (decoded) => {
-          stopBarcodeScanner();
-          lookupBarcode(decoded);
-        }).catch(() => {
-          document.getElementById('nutBarcodeStatus').textContent = 'Kamera nicht verfügbar – nutze die manuelle EAN-Eingabe.';
-        });
-      }
-    });
-    document.getElementById('nutLookupEanBtn').addEventListener('click', () => lookupBarcode(document.getElementById('nutManualEan').value.trim()));
-    document.getElementById('nutGoalBtn').addEventListener('click', () => {
-      const cur = nutState.goalKcal;
-      const next = cur === 3400 ? 2800 : cur === 2800 ? 2400 : 3400;
-      nutState.goalKcal = next;
-      nutState.goalC = Math.round((next * 0.50) / 4);
-      nutState.goalP = Math.round((next * 0.22) / 4);
-      nutState.goalF = Math.round((next * 0.28) / 9);
-      saveNutState();
-      renderNutritionTab();
-      showToast(`Tagesziel auf ${fmtInt(next)} kcal umgestellt.`, 'cyan');
-    });
-
-    // --- Init ---
+    // --- Interactive Ambient Particle Canvas ---
     function initInteractiveBackground() {
       const canvas = document.getElementById('bgCanvas');
       if (!canvas) return;
@@ -3500,7 +2718,6 @@ Ziel Schritte: 10000`;
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
 
-          // Subtle repulsion/attraction around mouse or touch
           if (pointer.x !== null && pointer.y !== null) {
             const dx = pointer.x - p.x;
             const dy = pointer.y - p.y;
@@ -3517,7 +2734,6 @@ Ziel Schritte: 10000`;
           ctx.fillStyle = `${p.color}0.45)`;
           ctx.fill();
 
-          // Soft connecting lines
           for (let j = i + 1; j < particles.length; j++) {
             const q = particles[j];
             const dx = p.x - q.x;
@@ -3539,9 +2755,9 @@ Ziel Schritte: 10000`;
       animate();
     }
 
+    // --- Init ---
     window.addEventListener('DOMContentLoaded', () => {
       initInteractiveBackground();
-      loadNutState();
       const hasSaved = loadFromStorage();
       updateModeUI();
       switchTab('overview');
@@ -3549,7 +2765,9 @@ Ziel Schritte: 10000`;
         runEvaluation(false, false);
       } else {
         updateHistoryCounters();
+        updateCoachContextBadges();
       }
+      renderChatMessages();
     });
   </script>
 </body>
